@@ -542,12 +542,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           {/* Hero Left Column: Editorial Headline & Actions */}
           <div className="lg:col-span-7 space-y-6 sm:space-y-7 text-left">
-            {/* Spiritual Category Definition */}
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#981C00] dark:text-[#C43214]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#981C00] dark:bg-[#C43214]" />
-              <span>{isAmharic ? 'የዕለት መንፈሳዊ ስንቅ በSMS' : 'Daily Spiritual Encouragement SMS'}</span>
-            </div>
-
             {/* Main Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5] leading-[1.12]">
               {isAmharic ? (
@@ -813,101 +807,53 @@ export const LandingView: React.FC<LandingViewProps> = ({
           Clean, editorial explanation of Nazazi with generous breathing room.
           ======================================================== */}
       <section id="how-it-works" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-20">
-        <div className="border-t border-dashed border-[#DDD7CF] dark:border-[#2C2825] py-20 sm:py-24 space-y-12">
-          {/* Section Header */}
-          <div className="text-center max-w-xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[15px] text-xs font-bold uppercase tracking-wider bg-[#FAF4F2] dark:bg-[#2A1D1A] text-[#981C00] dark:text-[#C43214] border border-[#E8DCD9] dark:border-[#3A2420]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#981C00] dark:bg-[#C43214]" />
-              <span>{isAmharic ? 'ስለ ናዛዚ' : 'About Nazazi'}</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
+        <div className="border-t border-dashed border-[#DDD7CF] dark:border-[#2C2825] py-20 sm:py-24">
+          <div className="max-w-3xl mx-auto rounded-[15px] p-7 sm:p-10 bg-[#FFFFFF] dark:bg-[#1D1A18] border border-[#E8E4DF] dark:border-[#2C2825] space-y-6">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
               {isAmharic ? 'ናዛዚ ምንድነው?' : 'What is Nazazi?'}
             </h2>
-          </div>
 
-          {/* Detailed Explanation: Narrative Overview (Left) & Key Pillars (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Left: Concise Definition Card */}
-            <div className="lg:col-span-6 rounded-[15px] p-7 sm:p-9 bg-gradient-to-b from-[#FAF4F2]/70 via-white/90 to-[#FAF4F2]/50 dark:from-[#211A18]/70 dark:via-[#1D1A18]/90 dark:to-[#211A18]/50 border border-[#E8DCD9] dark:border-[#382622] shadow-[0_20px_50px_-20px_rgba(152,28,0,0.08)] space-y-6">
-              <div className="space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#981C00] dark:text-[#C43214]">
-                  {isAmharic ? 'አጽናኝ • የዕለቱ መንፈሳዊ ስንቅ' : '“Comforter” • Daily Scripture'}
-                </p>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight leading-snug">
+            <p className="text-sm sm:text-base text-[#57524E] dark:text-[#C4BDB6] leading-relaxed">
+              {isAmharic
+                ? '«ናዛዚ» ማለት አጽናኝ ማለት ነው። በየማለዳው ልክ 12:30 ላይ የተመረጡ የመጽሐፍ ቅዱስ ጥቅሶችንና የማጽናኛ መልእክቶችን ያለ ኢንተርኔት በቀጥታ በSMS ወደ ስልክዎ የሚያደርስ ዕለታዊ መንፈሳዊ አገልግሎት ነው።'
+                : 'Nazazi means “Comforter.” It is a daily spiritual service that delivers carefully chosen Bible verses and comforting reflections straight to your phone via SMS every morning—no internet, app, or account required.'}
+            </p>
+
+            <ul className="pt-5 border-t border-[#ECE7E1] dark:border-[#2C2723] space-y-3 text-sm text-[#24211F] dark:text-[#FAF8F5]">
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#981C00] dark:text-[#C43214] shrink-0 mt-0.5" />
+                <span>
                   {isAmharic
-                    ? 'ቀንዎን በእግዚአብሔር ቃል እና በሰላም ይጀምሩ'
-                    : 'Start every morning anchored in God’s Word'}
-                </h3>
-                <p className="text-sm sm:text-base text-[#706A65] dark:text-[#A8A19A] leading-relaxed">
+                    ? 'ያለ ኢንተርኔትና ስማርት ስልክ በማንኛውም ሞባይል በመደበኛ SMS ይደርሳል።'
+                    : 'Works offline on any mobile phone via standard SMS—no data needed.'}
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#981C00] dark:text-[#C43214] shrink-0 mt-0.5" />
+                <span>
                   {isAmharic
-                    ? 'ናዛዚ በየማለዳው 12:30 ላይ የተመረጡ የመጽሐፍ ቅዱስ ጥቅሶችንና የማጽናኛ መልእክቶችን ያለ ኢንተርኔት በቀጥታ በSMS ወደ ስልክዎ የሚያደርስ ዕለታዊ አገልግሎት ነው።'
-                    : 'Nazazi delivers hand-picked Bible verses and comforting reflections straight to your phone via SMS every morning at 12:30—no internet or app required.'}
-                </p>
-              </div>
-
-              <div className="pt-1">
-                <a
-                  href="#pricing"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[15px] text-xs font-bold bg-[#981C00] hover:bg-[#7D1700] dark:bg-[#C43214] dark:hover:bg-[#A8290F] text-white transition-all duration-200 cursor-pointer shadow-xs group"
-                >
-                  <span>{isAmharic ? 'የአገልግሎት አማራጮችን ይመልከቱ' : 'Explore Subscription Plans'}</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </a>
-              </div>
-            </div>
-
-            {/* Right: 3 Crisp Key Pillars */}
-            <div className="lg:col-span-6 flex flex-col justify-center gap-4">
-              {/* Point 1 */}
-              <div className="flex items-start gap-4 p-5 rounded-[15px] bg-white/70 dark:bg-[#1D1A18]/70 border border-[#E8E4DF] dark:border-[#2C2825] transition-colors hover:border-[#981C00]/30 dark:hover:border-[#C43214]/40 shadow-xs">
-                <span className="font-mono text-xs font-bold text-[#981C00] dark:text-[#C43214] bg-[#FAF4F2] dark:bg-[#2A1D1A] px-2.5 py-1 rounded-[15px] border border-[#E8DCD9] dark:border-[#3A2420] shrink-0 mt-0.5">
-                  01
+                    ? 'ያለ ፓስወርድና አካውንት በስልክ ቁጥርዎ ብቻ በቴሌብር ወይም በንግድ ባንክ (CBE) ይመዝገቡ።'
+                    : 'No account or password needed—subscribe with your phone number via Telebirr or CBE.'}
                 </span>
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight">
-                    {isAmharic ? 'ያለ ኢንተርኔት በማንኛውም ስልክ' : 'Works Offline on Any Phone'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#706A65] dark:text-[#A8A19A] leading-relaxed">
-                    {isAmharic
-                      ? 'በመደበኛ SMS ስለሚላክ ዳታም ሆነ ስማርት ስልክ አያስፈልግም።'
-                      : 'Delivered via standard SMS—no data plan or smartphone required.'}
-                  </p>
-                </div>
-              </div>
-
-              {/* Point 2 */}
-              <div className="flex items-start gap-4 p-5 rounded-[15px] bg-white/70 dark:bg-[#1D1A18]/70 border border-[#E8E4DF] dark:border-[#2C2825] transition-colors hover:border-[#981C00]/30 dark:hover:border-[#C43214]/40 shadow-xs">
-                <span className="font-mono text-xs font-bold text-[#981C00] dark:text-[#C43214] bg-[#FAF4F2] dark:bg-[#2A1D1A] px-2.5 py-1 rounded-[15px] border border-[#E8DCD9] dark:border-[#3A2420] shrink-0 mt-0.5">
-                  02
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#981C00] dark:text-[#C43214] shrink-0 mt-0.5" />
+                <span>
+                  {isAmharic
+                    ? 'ለራስዎ ወይም ለወላጆችዎና ለሚወዷቸው ሰዎች በስልክ ቁጥራቸው በስጦታ ማስመዝገብ ይችላሉ።'
+                    : 'Subscribe for yourself or gift daily morning Scripture to parents and loved ones.'}
                 </span>
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight">
-                    {isAmharic ? 'ቀላል ምዝገባና ቅጽበታዊ ማረጋገጫ' : 'Simple & Instant Setup'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#706A65] dark:text-[#A8A19A] leading-relaxed">
-                    {isAmharic
-                      ? 'ያለ ፓስወርድ በስልክ ቁጥርዎ ብቻ በCBE ወይም በቴሌብር ይመዝገቡ።'
-                      : 'No passwords needed—sign up with your phone via CBE or Telebirr.'}
-                  </p>
-                </div>
-              </div>
+              </li>
+            </ul>
 
-              {/* Point 3 */}
-              <div className="flex items-start gap-4 p-5 rounded-[15px] bg-white/70 dark:bg-[#1D1A18]/70 border border-[#E8E4DF] dark:border-[#2C2825] transition-colors hover:border-[#981C00]/30 dark:hover:border-[#C43214]/40 shadow-xs">
-                <span className="font-mono text-xs font-bold text-[#981C00] dark:text-[#C43214] bg-[#FAF4F2] dark:bg-[#2A1D1A] px-2.5 py-1 rounded-[15px] border border-[#E8DCD9] dark:border-[#3A2420] shrink-0 mt-0.5">
-                  03
-                </span>
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight">
-                    {isAmharic ? 'ለራስዎም ሆነ ለሚወዷቸው ስጦታ' : 'For Yourself or Loved Ones'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#706A65] dark:text-[#A8A19A] leading-relaxed">
-                    {isAmharic
-                      ? 'ለራስዎ ወይም ለወላጆችዎና ለወዳጆችዎ በስልክ ቁጥራቸው ማስመዝገብ ይችላሉ።'
-                      : 'Subscribe for yourself or gift daily Scripture to family and friends.'}
-                  </p>
-                </div>
-              </div>
+            <div className="pt-2">
+              <a
+                href="#pricing"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#981C00] dark:text-[#E89382] hover:underline"
+              >
+                <span>{isAmharic ? 'የአገልግሎት አማራጮችን ይመልከቱ' : 'View subscription plans'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
             </div>
           </div>
         </div>
@@ -921,10 +867,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
         <div className="border-t border-dashed border-[#DDD7CF] dark:border-[#2C2825] py-20 sm:py-24 space-y-12">
           {/* Section Header */}
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#981C00] dark:text-[#C43214]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#981C00] dark:bg-[#C43214]" />
-              <span>{isAmharic ? 'ግልጽ እና ተመጣጣኝ ክፍያ' : 'Transparent Pricing'}</span>
-            </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
               {isAmharic ? 'የአገልግሎት አማራጮች' : 'Subscription Plans'}
             </h2>
@@ -984,11 +926,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
                       </span>
                     )}
                   </div>
-
-                  {/* Plan Description */}
-                  <p className="text-xs text-[#706A65] dark:text-[#A8A19A] leading-relaxed min-h-[38px]">
-                    {plan.description}
-                  </p>
 
                   {/* Price Block */}
                   <div className="pt-1 pb-1 space-y-1">
@@ -1085,9 +1022,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
           {/* Minimal Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#981C00] dark:text-[#C43214]">
-                {isAmharic ? 'ከተጠቃሚዎቻችን አንደበት' : 'Testimonials'}
-              </p>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
                 {isAmharic ? 'የደንበኞቻችን ድምፅ' : 'Loved by Daily Readers'}
               </h2>
@@ -1205,47 +1139,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </div>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          6. FINAL CALL TO ACTION
-          Restrained, editorial, conversion-focused banner.
-          ======================================================== */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-24">
-        <div className="p-8 sm:p-12 rounded-[15px] bg-[#981C00] text-white text-center space-y-6 shadow-md">
-          <div className="space-y-2 max-w-xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              {isAmharic ? 'ቀንዎን በተስፋ እና በእግዚአብሔር ቃል ይጀምሩ' : 'Receive Daily Hope & Encouragement'}
-            </h2>
-            <p className="text-xs sm:text-sm text-white/80 leading-relaxed font-normal">
-              {isAmharic
-                ? 'ለነፍስዎ ብርታት የሚሆኑ የመጽሐፍ ቅዱስ ቃላት በየማለዳው ወደ ስልክዎ እንዲላኩ አሁኑኑ ይመዝገቡ።'
-                : 'Subscribe today to begin receiving uplifting Bible verses and spiritual words directly to your phone.'}
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button
-              onClick={isClosed ? () => setIsSubscribeModalOpen(true) : scrollToPricing}
-              className="w-full sm:w-auto h-11 px-6 rounded-[15px] bg-white text-[#981C00] hover:bg-zinc-100 text-xs sm:text-sm font-bold tracking-tight transition-colors cursor-pointer shadow-xs flex items-center justify-center"
-            >
-              {isClosed ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>{isAmharic ? 'ምዝገባ ተጠናቋል' : 'Closed'}</span>
-                </span>
-              ) : (
-                isAmharic ? 'አሁኑኑ ይመዝገቡ' : 'Subscribe Now'
-              )}
-            </button>
-            <button
-              onClick={() => handleTriggerVerifyModal(null)}
-              className="w-full sm:w-auto h-11 px-5 rounded-[15px] bg-transparent hover:bg-black/10 border border-white/40 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center"
-            >
-              {isAmharic ? 'የአባልነት ሁኔታዎን ያረጋግጡ' : 'Check Approval Status'}
-            </button>
           </div>
         </div>
       </section>

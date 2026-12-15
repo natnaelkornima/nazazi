@@ -3,7 +3,7 @@
 import React from 'react';
 import { NavigationTab } from '../types';
 import { useLanguage } from '../context/LanguageContext';
-import { ArrowUpRight, Lock, Smartphone } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface FooterProps {
   onNavigate: (tab: NavigationTab) => void;
@@ -108,7 +108,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenVerifyModal })
                   onClick={handleVerifyClick}
                   className="inline-flex items-center gap-1.5 hover:text-[#981C00] dark:hover:text-[#C43214] transition-colors cursor-pointer text-left font-medium"
                 >
-                  <Smartphone className="w-3.5 h-3.5" />
                   <span>{isAmharic ? 'የአባልነት ሁኔታዎን ያረጋግጡ' : 'Check Approval Status'}</span>
                 </button>
               </li>
@@ -138,7 +137,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenVerifyModal })
               className="inline-flex items-center gap-1 text-[11px] text-[#706A65] dark:text-[#A8A19A] hover:text-[#24211F] dark:hover:text-[#FAF8F5] transition-colors opacity-75 hover:opacity-100 cursor-pointer"
               title="Admin Portal"
             >
-              <Lock className="w-3 h-3" />
               <span>{isAmharic ? 'የአስተዳዳሪ መግቢያ' : 'Admin Portal'}</span>
             </button>
           </div>
