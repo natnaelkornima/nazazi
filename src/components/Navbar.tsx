@@ -106,19 +106,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('#how-it-works')}
             className="hover:text-[#24211F] dark:hover:text-[#FAF8F5] transition-colors cursor-pointer py-1"
           >
-            {isAmharic ? 'እንዴት ይሰራል?' : 'How It Works'}
+            {isAmharic ? 'ናዛዚ ምንድነው?' : 'What is Nazazi?'}
           </button>
           <button
             onClick={() => handleNavClick('#pricing')}
             className="hover:text-[#24211F] dark:hover:text-[#FAF8F5] transition-colors cursor-pointer py-1"
           >
             {isAmharic ? 'የአገልግሎት አማራጮች' : 'Plans & Pricing'}
-          </button>
-          <button
-            onClick={() => handleNavClick('#trust')}
-            className="hover:text-[#24211F] dark:hover:text-[#FAF8F5] transition-colors cursor-pointer py-1"
-          >
-            {isAmharic ? 'ታማኝነት እና ደህንነት' : 'Trust & Privacy'}
           </button>
           <button
             onClick={() => handleNavClick('#testimonials')}
@@ -193,19 +187,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('#how-it-works')}
               className="text-left py-1.5 hover:text-[#981C00] dark:hover:text-[#C43214] transition-colors"
             >
-              {isAmharic ? 'እንዴት ይሰራል?' : 'How It Works'}
+              {isAmharic ? 'ናዛዚ ምንድነው?' : 'What is Nazazi?'}
             </button>
             <button
               onClick={() => handleNavClick('#pricing')}
               className="text-left py-1.5 hover:text-[#981C00] dark:hover:text-[#C43214] transition-colors"
             >
               {isAmharic ? 'የአገልግሎት አማራጮች' : 'Plans & Pricing'}
-            </button>
-            <button
-              onClick={() => handleNavClick('#trust')}
-              className="text-left py-1.5 hover:text-[#981C00] dark:hover:text-[#C43214] transition-colors"
-            >
-              {isAmharic ? 'ታማኝነት እና ደህንነት' : 'Trust & Privacy'}
             </button>
             <button
               onClick={() => handleNavClick('#testimonials')}

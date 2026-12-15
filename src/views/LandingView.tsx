@@ -5,8 +5,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { NavigationTab, PaymentSubmission } from '../types';
 import { SubscribeModal } from '../components/SubscribeModal';
 import { SubscriptionStatusModal } from '../components/SubscriptionStatusModal';
-import { IntegrationBeam } from '../components/ui/IntegrationBeam';
-import { NotchedProjectCard } from '../components/ui/notched-project-card';
 import { useRegistrationDeadline } from '../hooks/useRegistrationDeadline';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -811,96 +809,104 @@ export const LandingView: React.FC<LandingViewProps> = ({
       </section>
 
       {/* ========================================================
-          2. HOW IT WORKS SECTION (#how-it-works)
-          Clear 3-step journey with generous breathing room and rich descriptions.
+          2. WHAT IS NAZAZI SECTION (#how-it-works)
+          Clean, editorial explanation of Nazazi with generous breathing room.
           ======================================================== */}
       <section id="how-it-works" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-20">
-        <div className="border-t border-dashed border-[#DDD7CF] dark:border-[#2C2825] py-20 sm:py-24 space-y-12 sm:space-y-16">
-          {/* Section Header with Generous White Space */}
-          <div className="text-center max-w-2xl mx-auto space-y-3 sm:space-y-4">
+        <div className="border-t border-dashed border-[#DDD7CF] dark:border-[#2C2825] py-20 sm:py-24 space-y-12">
+          {/* Section Header */}
+          <div className="text-center max-w-xl mx-auto space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[15px] text-xs font-bold uppercase tracking-wider bg-[#FAF4F2] dark:bg-[#2A1D1A] text-[#981C00] dark:text-[#C43214] border border-[#E8DCD9] dark:border-[#3A2420]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#981C00] dark:bg-[#C43214]" />
-              <span>{isAmharic ? 'በ3 ቀላል ደረጃዎች' : 'Simple 3-Step Process'}</span>
+              <span>{isAmharic ? 'ስለ ናዛዚ' : 'About Nazazi'}</span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
-              {isAmharic ? 'ናዛዚ እንዴት ይሰራል?' : 'How Nazazi Works'}
+              {isAmharic ? 'ናዛዚ ምንድነው?' : 'What is Nazazi?'}
             </h2>
-            <p className="text-sm sm:text-base text-[#706A65] dark:text-[#A8A19A] leading-relaxed max-w-xl mx-auto">
-              {isAmharic
-                ? 'ምንም የተወሳሰበ ቅጽ መሙላት ወይም አካውንት መክፈት አይጠበቅብዎትም። በ3 ቀላል እርምጃዎች የዕለቱን መንፈሳዊ ስንቅ መቀበል ይጀምሩ።'
-                : 'No complex registrations, passwords, or accounts required. Begin receiving daily comforting Scripture verses right on your phone in three simple steps.'}
-            </p>
           </div>
 
-          {/* Side-by-side: Integration Beam (Left) & Vertical 3 Steps (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left: Interactive Integration Beam Scene */}
-            <div className="lg:col-span-7 relative rounded-[15px] p-4 sm:p-7 md:p-8 bg-gradient-to-b from-[#FAF4F2]/70 via-white/90 to-[#FAF4F2]/50 dark:from-[#211A18]/70 dark:via-[#1D1A18]/90 dark:to-[#211A18]/50 border border-[#E8DCD9] dark:border-[#382622] shadow-[0_20px_50px_-20px_rgba(152,28,0,0.08)] backdrop-blur-xs flex items-center justify-center">
-              <IntegrationBeam isAmharic={isAmharic} />
+          {/* Detailed Explanation: Narrative Overview (Left) & Key Pillars (Right) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left: Concise Definition Card */}
+            <div className="lg:col-span-6 rounded-[15px] p-7 sm:p-9 bg-gradient-to-b from-[#FAF4F2]/70 via-white/90 to-[#FAF4F2]/50 dark:from-[#211A18]/70 dark:via-[#1D1A18]/90 dark:to-[#211A18]/50 border border-[#E8DCD9] dark:border-[#382622] shadow-[0_20px_50px_-20px_rgba(152,28,0,0.08)] space-y-6">
+              <div className="space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#981C00] dark:text-[#C43214]">
+                  {isAmharic ? 'አጽናኝ • የዕለቱ መንፈሳዊ ስንቅ' : '“Comforter” • Daily Scripture'}
+                </p>
+                <h3 className="text-xl sm:text-2xl font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight leading-snug">
+                  {isAmharic
+                    ? 'ቀንዎን በእግዚአብሔር ቃል እና በሰላም ይጀምሩ'
+                    : 'Start every morning anchored in God’s Word'}
+                </h3>
+                <p className="text-sm sm:text-base text-[#706A65] dark:text-[#A8A19A] leading-relaxed">
+                  {isAmharic
+                    ? 'ናዛዚ በየማለዳው 12:30 ላይ የተመረጡ የመጽሐፍ ቅዱስ ጥቅሶችንና የማጽናኛ መልእክቶችን ያለ ኢንተርኔት በቀጥታ በSMS ወደ ስልክዎ የሚያደርስ ዕለታዊ አገልግሎት ነው።'
+                    : 'Nazazi delivers hand-picked Bible verses and comforting reflections straight to your phone via SMS every morning at 12:30—no internet or app required.'}
+                </p>
+              </div>
+
+              <div className="pt-1">
+                <a
+                  href="#pricing"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[15px] text-xs font-bold bg-[#981C00] hover:bg-[#7D1700] dark:bg-[#C43214] dark:hover:bg-[#A8290F] text-white transition-all duration-200 cursor-pointer shadow-xs group"
+                >
+                  <span>{isAmharic ? 'የአገልግሎት አማራጮችን ይመልከቱ' : 'Explore Subscription Plans'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </a>
+              </div>
             </div>
 
-            {/* Right: Vertical 3-Step Simple Guide */}
-            <div className="lg:col-span-5 flex flex-col justify-center gap-3.5 sm:gap-4">
-              {/* Step 1 */}
-              <div className="flex items-start gap-3.5 p-4 sm:p-5 rounded-[15px] bg-white/70 dark:bg-[#1D1A18]/70 border border-[#E8E4DF] dark:border-[#2C2825] transition-colors hover:border-[#981C00]/30 dark:hover:border-[#C43214]/40 shadow-xs">
+            {/* Right: 3 Crisp Key Pillars */}
+            <div className="lg:col-span-6 flex flex-col justify-center gap-4">
+              {/* Point 1 */}
+              <div className="flex items-start gap-4 p-5 rounded-[15px] bg-white/70 dark:bg-[#1D1A18]/70 border border-[#E8E4DF] dark:border-[#2C2825] transition-colors hover:border-[#981C00]/30 dark:hover:border-[#C43214]/40 shadow-xs">
                 <span className="font-mono text-xs font-bold text-[#981C00] dark:text-[#C43214] bg-[#FAF4F2] dark:bg-[#2A1D1A] px-2.5 py-1 rounded-[15px] border border-[#E8DCD9] dark:border-[#3A2420] shrink-0 mt-0.5">
                   01
                 </span>
                 <div className="space-y-1">
                   <h3 className="text-base font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight">
-                    {isAmharic ? 'እቅድ ይምረጡ' : 'Choose a Plan'}
+                    {isAmharic ? 'ያለ ኢንተርኔት በማንኛውም ስልክ' : 'Works Offline on Any Phone'}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#706A65] dark:text-[#A8A19A] leading-relaxed">
                     {isAmharic
-                      ? 'የ1፣ 3 ወይም የ6 ወር ተመጣጣኝ እቅድ ይምረጡ።'
-                      : 'Select a flexible 1, 3, or 6-month subscription.'}
+                      ? 'በመደበኛ SMS ስለሚላክ ዳታም ሆነ ስማርት ስልክ አያስፈልግም።'
+                      : 'Delivered via standard SMS—no data plan or smartphone required.'}
                   </p>
                 </div>
               </div>
 
-              {/* Step 2 */}
-              <div className="flex items-start gap-3.5 p-4 sm:p-5 rounded-[15px] bg-white/70 dark:bg-[#1D1A18]/70 border border-[#E8E4DF] dark:border-[#2C2825] transition-colors hover:border-[#981C00]/30 dark:hover:border-[#C43214]/40 shadow-xs">
+              {/* Point 2 */}
+              <div className="flex items-start gap-4 p-5 rounded-[15px] bg-white/70 dark:bg-[#1D1A18]/70 border border-[#E8E4DF] dark:border-[#2C2825] transition-colors hover:border-[#981C00]/30 dark:hover:border-[#C43214]/40 shadow-xs">
                 <span className="font-mono text-xs font-bold text-[#981C00] dark:text-[#C43214] bg-[#FAF4F2] dark:bg-[#2A1D1A] px-2.5 py-1 rounded-[15px] border border-[#E8DCD9] dark:border-[#3A2420] shrink-0 mt-0.5">
                   02
                 </span>
                 <div className="space-y-1">
                   <h3 className="text-base font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight">
-                    {isAmharic ? 'ይመዝገቡና ይክፈሉ' : 'Register & Pay'}
+                    {isAmharic ? 'ቀላል ምዝገባና ቅጽበታዊ ማረጋገጫ' : 'Simple & Instant Setup'}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#706A65] dark:text-[#A8A19A] leading-relaxed">
                     {isAmharic
-                      ? 'በCBE ወይም በቴሌብር ይክፈሉ፤ ወዲያውኑ ይረጋገጣል።'
-                      : 'Pay via CBE or Telebirr with instant verification.'}
+                      ? 'ያለ ፓስወርድ በስልክ ቁጥርዎ ብቻ በCBE ወይም በቴሌብር ይመዝገቡ።'
+                      : 'No passwords needed—sign up with your phone via CBE or Telebirr.'}
                   </p>
                 </div>
               </div>
 
-              {/* Step 3 */}
-              <div className="flex items-start gap-3.5 p-4 sm:p-5 rounded-[15px] bg-white/70 dark:bg-[#1D1A18]/70 border border-[#E8E4DF] dark:border-[#2C2825] transition-colors hover:border-[#981C00]/30 dark:hover:border-[#C43214]/40 shadow-xs">
+              {/* Point 3 */}
+              <div className="flex items-start gap-4 p-5 rounded-[15px] bg-white/70 dark:bg-[#1D1A18]/70 border border-[#E8E4DF] dark:border-[#2C2825] transition-colors hover:border-[#981C00]/30 dark:hover:border-[#C43214]/40 shadow-xs">
                 <span className="font-mono text-xs font-bold text-[#981C00] dark:text-[#C43214] bg-[#FAF4F2] dark:bg-[#2A1D1A] px-2.5 py-1 rounded-[15px] border border-[#E8DCD9] dark:border-[#3A2420] shrink-0 mt-0.5">
                   03
                 </span>
                 <div className="space-y-1">
                   <h3 className="text-base font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight">
-                    {isAmharic ? 'የዕለቱን ቃል ይቀበሉ' : 'Receive Daily SMS'}
+                    {isAmharic ? 'ለራስዎም ሆነ ለሚወዷቸው ስጦታ' : 'For Yourself or Loved Ones'}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#706A65] dark:text-[#A8A19A] leading-relaxed">
                     {isAmharic
-                      ? 'በየማለዳው 12:30 የሚያጽናና ጥቅስ በSMS ይደርስዎታል።'
-                      : 'Receive daily comforting Scripture via SMS at 12:30 AM.'}
+                      ? 'ለራስዎ ወይም ለወላጆችዎና ለወዳጆችዎ በስልክ ቁጥራቸው ማስመዝገብ ይችላሉ።'
+                      : 'Subscribe for yourself or gift daily Scripture to family and friends.'}
                   </p>
                 </div>
-              </div>
-
-              {/* Bottom Callout to Pricing */}
-              <div className="pt-1">
-                <a
-                  href="#pricing"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[15px] text-xs font-bold bg-[#FAF4F2] hover:bg-[#F2EAE7] dark:bg-[#251A18] dark:hover:bg-[#2E201D] text-[#981C00] dark:text-[#C43214] border border-[#E8DCD9] dark:border-[#382622] transition-all duration-200 cursor-pointer shadow-2xs group"
-                >
-                  <span>{isAmharic ? 'የአገልግሎት አማራጮችን ይመልከቱ' : 'Explore Subscription Plans'}</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </a>
               </div>
             </div>
           </div>
@@ -1067,104 +1073,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </div>
 
 
-        </div>
-      </section>
-
-      {/* ========================================================
-          4. TRUST & PRIVACY SECTION (#trust)
-          Real, verifiable facts without fake marketing hype.
-          ======================================================== */}
-      <section id="trust" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-20">
-        <div className="border-t border-dashed border-[#DDD7CF] dark:border-[#2C2825] py-20 sm:py-24 space-y-12">
-          <div className="max-w-xl space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#981C00] dark:text-[#C43214]">
-              {isAmharic ? 'ግልጽነት እና ጥንቃቄ' : 'Trust & Reliability'}
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
-              {isAmharic ? 'ታማኝነት እና ምስጢራዊነት' : 'Built on Trust & Respect'}
-            </h2>
-            <p className="text-sm text-[#706A65] dark:text-[#A8A19A] leading-relaxed">
-              {isAmharic
-                ? 'የግል መረጃዎ ክብርና ጥበቃ ይገባዋል። ናዛዚ ግልጽ፣ ቀላል እና አስተማማኝ በሆነ ስርዓት የተዘጋጀ ነው።'
-                : 'Your contact details and trust are sacred. Nazazi is designed with clear privacy and simplicity.'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
-            {/* Pillar 1 */}
-            <NotchedProjectCard
-              badge="01"
-              title={isAmharic ? 'ምንም ውጣ ውረድ የለውም' : 'No Account Needed'}
-              description={
-                isAmharic
-                  ? 'ኢሜይል፣ የተጠቃሚ ስም (Username) ወይም ፓስወርድ ሳያስፈልግ በስልክ ቁጥርዎ ብቻ በሰከንዶች ውስጥ ይመዘገባሉ።'
-                  : 'No account registration or passwords to manage. Sign up with your phone number alone.'
-              }
-              image="/images/trust/pillar-1-no-account.png"
-              imageAlt={isAmharic ? 'ምንም ውጣ ውረድ የለውም - ቀላል ምዝገባ' : 'No Account Needed - Instant Signup'}
-              icon="how_to_reg"
-              tags={isAmharic ? ['ቀላል ምዝገባ', 'ያለ ፓስወርድ'] : ['Instant Signup', 'No Password']}
-              accent="#981C00"
-              accentForeground="#FFFFFF"
-              surface="var(--bg-primary, #FAF8F5)"
-            />
-
-            {/* Pillar 2 */}
-            <NotchedProjectCard
-              badge="02"
-              title={isAmharic ? 'የስልክ ቁጥርዎ ምስጢራዊነት' : 'Phone Number Privacy'}
-              description={
-                isAmharic
-                  ? 'ስልክ ቁጥርዎ የዕለቱን መንፈሳዊ መልእክት ለመላክ ብቻ ይውላል። ለማንኛውም ሶስተኛ ወገን ወይም ለማስታወቂያ አሳልፈን አንሰጥም።'
-                  : 'Your phone number is strictly guarded and used exclusively for your spiritual SMS.'
-              }
-              image="/images/trust/pillar-2-privacy.png"
-              imageAlt={isAmharic ? 'የስልክ ቁጥርዎ ምስጢራዊነት' : 'Phone Number Privacy'}
-              icon="verified_user"
-              tags={isAmharic ? ['100% ምስጢራዊ', 'ያለ ማስታወቂያ'] : ['Strict Privacy', 'Zero Spam']}
-              accent="#981C00"
-              accentForeground="#FFFFFF"
-              surface="var(--bg-primary, #FAF8F5)"
-            />
-
-            {/* Pillar 3 */}
-            <NotchedProjectCard
-              badge="03"
-              title={isAmharic ? 'ቅጽበታዊ ማረጋገጫ' : 'Direct Status Verification'}
-              description={
-                isAmharic
-                  ? 'ክፍያዎን ከፈጸሙ በኋላ ስልክ ቁጥርዎን ብቻ በማስገባት የአገልግሎትዎን ሁኔታና ቀሪ ቀናት በማንኛውም ሰዓት ማየት ይችላሉ።'
-                  : 'Check whether your payment has been approved anytime with a simple phone number lookup.'
-              }
-              image="/images/trust/pillar-3-verification.png"
-              imageAlt={isAmharic ? 'ቅጽበታዊ ማረጋገጫ' : 'Direct Status Verification'}
-              icon="task_alt"
-              tags={isAmharic ? ['ቀጥተኛ ማረጋገጫ', 'የቀሪ ቀናት ሁኔታ'] : ['Direct Lookup', 'CBE & Telebirr']}
-              onClick={() => handleTriggerVerifyModal(null)}
-              accent="#981C00"
-              accentForeground="#FFFFFF"
-              surface="var(--bg-primary, #FAF8F5)"
-            />
-
-            {/* Pillar 4 */}
-            <NotchedProjectCard
-              badge="04"
-              title={isAmharic ? 'ፈጣን የደንበኞች ድጋፍ' : 'Direct Support'}
-              description={
-                isAmharic
-                  ? 'ማንኛውም ጥያቄ ወይም እገዛ ቢያስፈልግዎት በይፋዊው የቴሌግራም አድራሻችን ፈጣን ምላሽ ያገኛሉ።'
-                  : 'Reach out through our official Telegram channel for prompt and friendly assistance.'
-              }
-              image="/images/trust/pillar-4-support.png"
-              imageAlt={isAmharic ? 'ፈጣን የደንበኞች ድጋፍ' : 'Direct Support'}
-              icon="support_agent"
-              tags={isAmharic ? ['በቴሌግራም', 'ቀጥተኛ እገዛ'] : ['Telegram Support', 'Friendly Help']}
-              href="https://t.me/nazazisupport"
-              accent="#981C00"
-              accentForeground="#FFFFFF"
-              surface="var(--bg-primary, #FAF8F5)"
-            />
-          </div>
         </div>
       </section>
 

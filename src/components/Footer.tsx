@@ -67,7 +67,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenVerifyModal })
                   onClick={() => handleNavClick('#how-it-works')}
                   className="hover:text-[#981C00] dark:hover:text-[#C43214] transition-colors cursor-pointer text-left"
                 >
-                  {isAmharic ? 'እንዴት ይሰራል?' : 'How It Works'}
+                  {isAmharic ? 'ናዛዚ ምንድነው?' : 'What is Nazazi?'}
                 </button>
               </li>
               <li>
@@ -76,14 +76,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenVerifyModal })
                   className="hover:text-[#981C00] dark:hover:text-[#C43214] transition-colors cursor-pointer text-left"
                 >
                   {isAmharic ? 'የአገልግሎት አማራጮች' : 'Subscription Plans'}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleNavClick('#trust')}
-                  className="hover:text-[#981C00] dark:hover:text-[#C43214] transition-colors cursor-pointer text-left"
-                >
-                  {isAmharic ? 'ታማኝነት እና ደህንነት' : 'Trust & Privacy'}
                 </button>
               </li>
               <li>
