@@ -546,7 +546,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5] leading-[1.12]">
               {isAmharic ? (
                 <>
-                  ለዛለች ነፍስ እረፍት፣ ለየዕለቱ <span className="font-bela-bereka text-[#981C00] dark:text-[#C43214]">ተስፋና</span> ብርታት
+                  ለዛለች ነፍስ እረፍት፣ በየዕለቱ <span className="font-bela-bereka text-[#981C00] dark:text-[#C43214]">ተስፋና</span> ብርታት
                 </>
               ) : (
                 <>
@@ -575,7 +575,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   </span>
                 ) : (
                   <>
-                    <span>{isAmharic ? 'የአገልግሎት እቅድ ይምረጡ' : 'Choose Subscription Plan'}</span>
+                    <span>{isAmharic ? 'ይመዝገቡ' : 'Subscribe'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -586,7 +586,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 className="h-11 px-5 rounded-[15px] bg-[#FFFFFF] dark:bg-[#1D1A18] hover:bg-[#F3EFEA] dark:hover:bg-[#25221F] border border-[#E8E4DF] dark:border-[#2C2825] text-sm font-semibold text-[#24211F] dark:text-[#FAF8F5] transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs"
               >
                 <Smartphone className="w-4 h-4 text-[#706A65] dark:text-[#A8A19A]" />
-                <span>{isAmharic ? 'የአባልነት ሁኔታዎን ያረጋግጡ' : 'Check Approval Status'}</span>
+                <span>{isAmharic ? 'የአባልነት ማረጋገጫ' : 'Check Approval Status'}</span>
               </button>
             </div>
 
@@ -1023,7 +1023,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
-                {isAmharic ? 'የደንበኞቻችን ድምፅ' : 'Loved by Daily Readers'}
+                {isAmharic ? 'የደንበኞቻችን አስተያየት' : 'Loved by Daily Readers'}
               </h2>
               <p className="text-xs sm:text-sm text-[#706A65] dark:text-[#A8A19A]">
                 {isAmharic
