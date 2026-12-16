@@ -538,10 +538,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
           Editorial, calm, high-contrast, uncluttered.
           Includes authentic SMS preview inside realistic phone.
           ======================================================== */}
-      <section className="pt-8 sm:pt-16 lg:pt-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <section className="pt-12 sm:pt-16 lg:pt-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           {/* Hero Left Column: Editorial Headline & Actions */}
-          <div className="lg:col-span-7 space-y-6 sm:space-y-7 text-left">
+          <div className="lg:col-span-7 space-y-6 sm:space-y-7 text-center md:text-left">
             {/* Main Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5] leading-[1.12]">
               {isAmharic ? (
@@ -556,14 +556,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </h1>
 
             {/* Supporting Paragraph */}
-            <p className="text-base sm:text-lg text-[#706A65] dark:text-[#A8A19A] leading-relaxed max-w-xl font-normal">
+            <p className="text-base sm:text-lg text-[#706A65] dark:text-[#A8A19A] leading-relaxed max-w-xl mx-auto md:mx-0 font-normal">
               {isAmharic
                 ? 'ልብን የሚያጽናኑ እና መንፈስን የሚያድሱ የመጽሐፍ ቅዱስ ጥቅሶች በየማለዳው በቀጥታ ወደ ስልክዎ በSMS ይላካሉ። ምንም አካውንት መክፈት ሳያስፈልግ በስልክ ቁጥርዎ ብቻ ይጀምሩ።'
                 : 'Uplifting Bible scriptures and spiritual encouragement delivered directly to your mobile phone every morning. No account or password required.'}
             </p>
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-3 pt-2">
               <button
                 onClick={isClosed ? () => setIsSubscribeModalOpen(true) : scrollToPricing}
                 className="h-11 px-6 rounded-[15px] bg-[#981C00] hover:bg-[#7A1D28] text-white text-sm font-bold tracking-tight transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 shadow-xs"
@@ -594,7 +594,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </div>
 
           {/* Hero Right Column: Authentic Physical Smartphone & SMS Messages App Preview */}
-          <div className="lg:col-span-5 flex flex-col items-center">
+          <div className="hidden md:flex lg:col-span-5 flex-col items-center">
             {/* Physical Smartphone Chassis with Slim Bezel & Spacious Width */}
             <div className="relative w-full max-w-[365px] sm:max-w-[415px] lg:max-w-[440px]">
               {/* Soft Ambient Ground Shadow */}
