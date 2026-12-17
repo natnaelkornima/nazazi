@@ -511,28 +511,21 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-3 pt-2">
               <button
                 onClick={isClosed ? () => setIsSubscribeModalOpen(true) : scrollToPricing}
-                className="h-11 px-6 rounded-[15px] bg-[#981C00] hover:bg-[#7A1D28] text-white text-sm font-bold tracking-tight transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 shadow-xs"
+                className="h-16 px-11 sm:px-12 rounded-[18px] bg-[#981C00] hover:bg-[#7A1D28] text-white text-lg sm:text-xl font-bold tracking-tight transition-all duration-150 cursor-pointer flex items-center justify-center gap-3 shadow-sm"
               >
                 {isClosed ? (
-                  <span className="inline-flex items-center gap-2">
-                    <Lock className="w-4 h-4" />
+                  <span className="inline-flex items-center gap-3">
+                    <Lock className="w-5 h-5" />
                     <span>{isAmharic ? 'የምዝገባ ጊዜ ተጠናቋል' : 'Registration Closed'}</span>
                   </span>
                 ) : (
                   <>
                     <span>{isAmharic ? 'ይመዝገቡ' : 'Subscribe'}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-6 h-6" />
                   </>
                 )}
               </button>
 
-              <button
-                onClick={() => handleTriggerVerifyModal(null)}
-                className="h-11 px-5 rounded-[15px] bg-[#FFFFFF] dark:bg-[#1D1A18] hover:bg-[#F3EFEA] dark:hover:bg-[#25221F] border border-[#E8E4DF] dark:border-[#2C2825] text-sm font-semibold text-[#24211F] dark:text-[#FAF8F5] transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs"
-              >
-                <Smartphone className="w-4 h-4 text-[#706A65] dark:text-[#A8A19A]" />
-                <span>{isAmharic ? 'የአባልነት ማረጋገጫ' : 'Check Approval Status'}</span>
-              </button>
             </div>
 
 
@@ -614,8 +607,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     </div>
 
                     {/* Centered Contact Profile */}
-                    <div className="flex flex-col items-center justify-center">
-                      <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#7A1D28] to-[#981C00] flex items-center justify-center shadow-xs mb-0.5 ring-1 ring-black/5 dark:ring-white/10 overflow-hidden p-1.5">
+                    <div className="flex items-center justify-center gap-2 py-0.5">
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#7A1D28] to-[#981C00] flex items-center justify-center shadow-xs ring-1 ring-black/5 dark:ring-white/10 overflow-hidden p-1.5 shrink-0">
                         <img
                           src="/assets/aistudio/White_Flame_Shield_Emblem_4bee9219.png"
                           alt="Nazazi Text"
@@ -623,10 +616,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         />
                       </div>
                       <div className="flex items-center gap-1">
-                        <span className="text-[12px] font-bold text-[#000000] dark:text-[#FFFFFF] leading-none tracking-tight">
+                        <span className="text-[12.5px] font-bold text-[#000000] dark:text-[#FFFFFF] leading-none tracking-tight">
                           Nazazi Text
                         </span>
-                        <CheckCircle2 className="w-3 h-3 text-[#007AFF] fill-[#007AFF] text-white inline-block shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#007AFF] fill-[#007AFF] text-white inline-block shrink-0" />
                       </div>
                     </div>
 

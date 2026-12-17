@@ -759,7 +759,7 @@ export const SubscribeModal: React.FC<SubscribeModalProps> = ({
                 </div>
 
                 {/* 2. Clean, Simple & Aligned Payment Verification Input (Shadcn Style) */}
-                <div className="space-y-3 pt-1">
+                <div className="space-y-5 pt-3 pb-1">
                   {/* Shadcn Segmented Tabs Control */}
                   <div className="grid grid-cols-2 gap-1 p-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-lg border border-zinc-200/60 dark:border-zinc-700/60 text-xs font-medium">
                     <button
@@ -772,7 +772,6 @@ export const SubscribeModal: React.FC<SubscribeModalProps> = ({
                           : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
                       )}
                     >
-                      <span>📋</span>
                       <span>{isAmharic ? 'ሙሉ SMS ለጥፍ' : 'Paste Full SMS'}</span>
                     </button>
 
@@ -786,16 +785,15 @@ export const SubscribeModal: React.FC<SubscribeModalProps> = ({
                           : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
                       )}
                     >
-                      <span>🔢</span>
                       <span>{isAmharic ? 'የትራንዛክሽን ቁጥር ብቻ' : 'Transaction ID Only'}</span>
                     </button>
                   </div>
 
                   {inputMode === 'sms' ? (
                     /* Mode A: Clean Shadcn Textarea & Live Extraction */
-                    <div className="space-y-2.5">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
+                    <div className="space-y-3.5">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-3">
                           <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                             {isAmharic ? 'ከባንክ የደረሰዎትን ሙሉ መልእክት እዚህ ይለጥፉ' : 'Confirmation SMS Message'}
                           </label>
@@ -863,7 +861,7 @@ export const SubscribeModal: React.FC<SubscribeModalProps> = ({
                     </div>
                   ) : (
                     /* Mode B: Direct Single Transaction ID Input */
-                    <div className="space-y-1.5">
+                    <div className="space-y-2.5">
                       <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                         {isAmharic ? 'የትራንዛክሽን መለያ ቁጥር (Transaction ID)' : 'Transaction ID / Reference'}
                       </label>
@@ -1018,16 +1016,14 @@ export const SubscribeModal: React.FC<SubscribeModalProps> = ({
                     rightIcon={
                       isVerifyingWithBank ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                      )
+                      ) : undefined
                     }
                   >
                     {isVerifyingWithBank
                       ? (isAmharic ? 'በማረጋገጥ ላይ...' : 'Verifying...')
                       : isSubmitting
                       ? (isAmharic ? 'በመመዝገብ ላይ...' : 'Submitting...')
-                      : (isAmharic ? 'አረጋግጥ እና አግብር ⚡' : 'Verify & Activate ⚡')}
+                      : (isAmharic ? 'አረጋግጥ' : 'Verify')}
                   </Button>
                 </div>
               </form>
