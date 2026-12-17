@@ -4,6 +4,9 @@ import '../index.css';
 export const metadata: Metadata = {
   title: 'Nazazi',
   description: 'A Beacon of Hope for Times of Spiritual Weariness.',
+  icons: {
+    icon: '/assets/aistudio/White_Flame_Shield_Emblem_4bee9219.png',
+  },
 };
 
 export default function RootLayout({

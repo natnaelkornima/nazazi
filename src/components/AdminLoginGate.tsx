@@ -140,8 +140,12 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
           {/* Header */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <div className="w-9 h-9 rounded-[15px] bg-[#981C00] text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                N
+              <div className="w-9 h-9 rounded-[12px] bg-[#981C00] flex items-center justify-center shadow-xs overflow-hidden p-1.5">
+                <img
+                  src="/assets/aistudio/White_Flame_Shield_Emblem_4bee9219.png"
+                  alt="Nazazi"
+                  className="w-full h-full object-contain mix-blend-screen select-none"
+                />
               </div>
               <div className="w-2 h-2 rounded-full bg-[#981C00] animate-pulse" title="Admin Auth Protected" />
             </div>

@@ -923,8 +923,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
       {/* 1. Header Bar with Settings Popover */}
       <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E8E4DF] dark:border-[#2C2825]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[15px] bg-[#981C00] text-white flex items-center justify-center font-bold text-sm shadow-xs">
-            <span>N</span>
+          <div className="w-8 h-8 rounded-[12px] bg-[#981C00] flex items-center justify-center shadow-xs overflow-hidden p-1.5">
+            <img
+              src="/assets/aistudio/White_Flame_Shield_Emblem_4bee9219.png"
+              alt="Nazazi"
+              className="w-full h-full object-contain mix-blend-screen select-none"
+            />
           </div>
           <div>
             <h1 className="text-base font-semibold tracking-tight text-[#24211F] dark:text-[#FAF8F5] leading-none">

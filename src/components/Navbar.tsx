@@ -87,9 +87,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-center gap-2.5 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#981C00] rounded-[15px]"
             aria-label="ናዛዚ መነሻ ገጽ"
           >
-            {/* Minimal Spiritual Cross & Lettermark Emblem */}
-            <div className="w-8 h-8 rounded-[15px] bg-[#981C00] text-white flex items-center justify-center font-bold text-sm tracking-tight shadow-xs group-hover:bg-[#7A1D28] transition-colors shrink-0">
-              <span>N</span>
+            {/* Brand Emblem */}
+            <div className="w-9 h-9 rounded-[12px] bg-[#981C00] flex items-center justify-center shadow-xs group-hover:bg-[#7A1D28] transition-colors shrink-0 overflow-hidden p-1.5">
+              <img
+                src="/assets/aistudio/White_Flame_Shield_Emblem_4bee9219.png"
+                alt="ናዛዚ"
+                className="w-full h-full object-contain mix-blend-screen select-none"
+              />
             </div>
             <span className="font-bela-bereka text-2xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5] leading-none pt-0.5">
               ናዛዚ
@@ -118,13 +122,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('#testimonials')}
             className="hover:text-[#24211F] dark:hover:text-[#FAF8F5] transition-colors cursor-pointer py-1"
           >
-            {isAmharic ? 'የደንበኞች አስተያየት' : 'Testimonials'}
+            {isAmharic ? 'አስተያየት' : 'Testimonials'}
           </button>
           <button
             onClick={() => handleNavClick('#faq')}
             className="hover:text-[#24211F] dark:hover:text-[#FAF8F5] transition-colors cursor-pointer py-1"
           >
-            {isAmharic ? 'ተደጋጋሚ ጥያቄዎች' : 'FAQ'}
+            {isAmharic ? 'ጥያቄዎች' : 'FAQ'}
           </button>
         </nav>
 

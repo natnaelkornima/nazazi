@@ -32,15 +32,6 @@ interface LandingViewProps {
   onCloseVerifyModal?: () => void;
 }
 
-interface SampleVerse {
-  day: string;
-  reference: string;
-  verse: string;
-  reflection: string;
-  signoff: string;
-  time: string;
-}
-
 interface TestimonialItem {
   id: string;
   name: string;
@@ -73,63 +64,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
   // FAQ Accordion State
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  // Phone Mockup Active Verse Preview State
-  const [activeVerseIndex, setActiveVerseIndex] = useState<number>(0);
-
-  const sampleVerses: SampleVerse[] = isAmharic
-    ? [
-      {
-        day: 'ሰኞ',
-        reference: 'መዝሙር 46:1',
-        verse: '«እግዚአብሔር መጠጊያችንና ኃይላችን፥ በሚደርስብን መከራ ሁሉ ታላቅ ረዳታችን ነው።»',
-        reflection: 'ሰላም ወዳጄ፤ የዛሬው ቀን የድካም ሳይሆን የእግዚአብሔር አዲስ ምሕረት የሚገለጥበት የተስፋ ቀን ይሁንልዎ።',
-        signoff: 'ናዛዚ የዕለት አገልግሎት',
-        time: '12:30 ጥዋት',
-      },
-      {
-        day: 'ማክሰኞ',
-        reference: 'ኢሳይያስ 40:29',
-        verse: '«ለደከመው ኃይልን ይሰጣል፥ ጉልበት ለሌለውም ብርታትን ይጨምራል።»',
-        reflection: 'ሰላም ወዳጄ፤ በሚያስጨንቅዎት ነገር ሁሉ ጌታ ከጎንዎ ነው። በሰላሙ ልብዎን ያሳርፈው።',
-        signoff: 'ናዛዚ የዕለት አገልግሎት',
-        time: '12:30 ጥዋት',
-      },
-      {
-        day: 'ረቡዕ',
-        reference: 'ማቴዎስ 11:28',
-        verse: '«እናንተ ደካሞች ሸክማችሁ የከበደ ሁሉ፥ ወደ እኔ ኑ፥ እኔም አሳርፋችኋለሁ።»',
-        reflection: 'ሰላም ወዳጄ፤ ከእግዚአብሔር ጋር የተጀመረ ቀን በበረከት እና በዕረፍት ይጠናቀቃል።',
-        signoff: 'ናዛዚ የዕለት አገልግሎት',
-        time: '12:30 ጥዋት',
-      },
-    ]
-    : [
-      {
-        day: 'Monday',
-        reference: 'Psalm 46:1',
-        verse: '"God is our refuge and strength, an ever-present help in trouble."',
-        reflection: 'Good morning friend; may today bring renewed peace and spiritual strength to your spirit.',
-        signoff: 'Nazazi Daily Ministry',
-        time: '6:30 AM',
-      },
-      {
-        day: 'Tuesday',
-        reference: 'Isaiah 40:29',
-        verse: '"He gives strength to the weary and increases the power of the weak."',
-        reflection: 'Good morning friend; whatever weight you carry today, God walks right beside you.',
-        signoff: 'Nazazi Daily Ministry',
-        time: '6:30 AM',
-      },
-      {
-        day: 'Wednesday',
-        reference: 'Matthew 11:28',
-        verse: '"Come to me, all you who are weary and burdened, and I will give you rest."',
-        reflection: 'Good morning friend; begin this day in peace and confidence.',
-        signoff: 'Nazazi Daily Ministry',
-        time: '6:30 AM',
-      },
-    ];
 
   // URL query params handler for direct campaigns (?plan=6m, ?subscribe=1)
   useEffect(() => {
@@ -210,30 +144,32 @@ export const LandingView: React.FC<LandingViewProps> = ({
   const pricingPlans = isAmharic
     ? [
       {
-        id: '1m',
-        name: 'የ1 ወር አገልግሎት',
-        price: '200',
-        originalPrice: null,
-        period: 'ለ30 ቀናት',
-        badge: 'የ30 ቀናት ጅማሮ',
-        durationSubtitle: '30 ተከታታይ ማለዳዎች',
-        savingsBadge: null,
-        recommended: false,
-        cta: 'የ1 ወር አገልግሎት ጀምር',
+        id: '6m',
+        name: 'የ6 ወር አገልግሎት',
+        shortTitle: '6 ወር',
+        price: '1,000',
+        originalPrice: '1,200',
+        period: 'ለ180 ቀናት',
+        badge: 'የግማሽ ዓመት ምርጫ',
+        durationSubtitle: '180 ተከታታይ ማለዳዎች',
+        savingsBadge: 'የ200 ብር ቅናሽ ያካተተ',
+        recommended: true,
+        cta: 'ለ6 ወር ይመዝገቡ',
         description:
-          'ቀንዎን በየማለዳው በሚደርሱ የእግዚአብሔር ቃላት በሰላም ለመጀመር የሚያስችል የመነሻ እቅድ።',
-        monthlyBreakdown: '200 ብር / በወር',
+          'ለግማሽ ዓመት ለራስዎ ወይም ለቤተሰብዎ የዕለት ተስፋና መንፈሳዊ ብርታትን የሚያበረክቱበት የተሟላ እቅድ።',
+        monthlyBreakdown: 'በወር ~166 ብር ብቻ',
         features: [
-          'በየማለዳው የሚደርስ የእለቱ የመጽሐፍ ቅዱስ ቃል',
-          'ያለ ኢንተርኔት በቀጥታ በማንኛውም ስልክ በ SMS',
-          'ቀጥተኛ የቴሌብር ወይም የንግድ ባንክ ክፍያ',
-          'ምንም መለያ ወይም የይለፍ ቃል (Password) አይጠይቅም',
-          'ፈጣን የክፍያ እና የስልክ ቁጥር ማረጋገጫ',
+          'ለ180 ተከታታይ ቀናት በየማለዳው የሚላክ መንፈሳዊ ቃል',
+          'የ200 ብር ቅናሽ (ከ1,200 ብር ወደ 1,000 ብር ዝቅ ያለ)',
+          'ቀጥተኛ የደንበኞች ድጋፍ አገልግሎት',
+          'የአገልግሎት ጊዜው ሊጠናቀቅ ሲል አስቀድሞ የሚላክ ማስታወሻ',
+          'በማንኛውም ጊዜ የቀሪ ቀናት ሁኔታን በስልክ ማረጋገጥ',
         ],
       },
       {
         id: '3m',
         name: 'የ3 ወር አገልግሎት',
+        shortTitle: '3 ወር',
         price: '600',
         originalPrice: null,
         period: 'ለ90 ቀናት',
@@ -241,7 +177,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
         durationSubtitle: '90 ተከታታይ ማለዳዎች',
         savingsBadge: null,
         recommended: false,
-        cta: 'የ3 ወር አገልግሎት ጀምር',
+        cta: 'ለ3 ወር ይመዝገቡ',
         description:
           'ለተከታታይ ሩብ ዓመት ማለዳዎን በእግዚአብሔር ቃል ለመክፈትና መንፈሳዊ ብርታትን ሳይቋረጥ ለማግኘት።',
         monthlyBreakdown: 'በወር 200 ብር',
@@ -254,54 +190,57 @@ export const LandingView: React.FC<LandingViewProps> = ({
         ],
       },
       {
-        id: '6m',
-        name: 'የ6 ወር አገልግሎት',
-        price: '1,000',
-        originalPrice: '1,200',
-        period: 'ለ180 ቀናት',
-        badge: 'የግማሽ ዓመት ምርጫ',
-        durationSubtitle: '180 ተከታታይ ማለዳዎች',
-        savingsBadge: 'የ200 ብር ቅናሽ ያካተተ',
-        recommended: true,
-        cta: 'የ6 ወር አገልግሎት ጀምር',
+        id: '1m',
+        name: 'የ1 ወር አገልግሎት',
+        shortTitle: '1 ወር',
+        price: '200',
+        originalPrice: null,
+        period: 'ለ30 ቀናት',
+        badge: 'የ30 ቀናት ጅማሮ',
+        durationSubtitle: '30 ተከታታይ ማለዳዎች',
+        savingsBadge: null,
+        recommended: false,
+        cta: 'ለ1 ወር ይመዝገቡ',
         description:
-          'ለግማሽ ዓመት ለራስዎ ወይም ለቤተሰብዎ የዕለት ተስፋና መንፈሳዊ ብርታትን የሚያበረክቱበት የተሟላ እቅድ።',
-        monthlyBreakdown: 'በወር ~166 ብር ብቻ',
+          'ቀንዎን በየማለዳው በሚደርሱ የእግዚአብሔር ቃላት በሰላም ለመጀመር የሚያስችል የመነሻ እቅድ።',
+        monthlyBreakdown: '200 ብር / በወር',
         features: [
-          'ለ180 ተከታታይ ቀናት በየማለዳው የሚላክ መንፈሳዊ ቃል',
-          'የ200 ብር ቅናሽ (ከ1,200 ብር ወደ 1,000 ብር ዝቅ ያለ)',
-          'ቀጥተኛ የደንበኞች ድጋፍ አገልግሎት',
-          'የአገልግሎት ጊዜው ሊጠናቀቅ ሲል አስቀድሞ የሚላክ ማስታወሻ',
-          'በማንኛውም ጊዜ የቀሪ ቀናት ሁኔታን በስልክ ማረጋገጥ',
+          'በየማለዳው የሚደርስ የእለቱ የመጽሐፍ ቅዱስ ቃል',
+          'ያለ ኢንተርኔት በቀጥታ በማንኛውም ስልክ በ SMS',
+          'ቀጥተኛ የቴሌብር ወይም የንግድ ባንክ ክፍያ',
+          'ምንም መለያ ወይም የይለፍ ቃል (Password) አይጠይቅም',
+          'ፈጣን የክፍያ እና የስልክ ቁጥር ማረጋገጫ',
         ],
       },
     ]
     : [
       {
-        id: '1m',
-        name: '1 Month Access',
-        price: '200',
-        originalPrice: null,
-        period: 'for 30 days',
-        badge: '30-Day Starter',
-        durationSubtitle: '30 consecutive mornings',
-        savingsBadge: null,
-        recommended: false,
-        cta: 'Start 1 Month',
+        id: '6m',
+        name: '6 Months Access',
+        shortTitle: '6 Months',
+        price: '1,000',
+        originalPrice: '1,200',
+        period: 'for 180 days',
+        badge: 'Half-Year Choice',
+        durationSubtitle: '180 consecutive mornings',
+        savingsBadge: 'Save 200 ETB',
+        recommended: true,
+        cta: 'Start 6 Months',
         description:
-          'Start each morning centered in peace and daily Scripture, delivered quietly to your mobile phone.',
-        monthlyBreakdown: '200 ETB / month',
+          'Our most dedicated plan. Half a year of peaceful morning Scripture for you or a loved one.',
+        monthlyBreakdown: 'Only ~166 ETB / month',
         features: [
-          'Daily morning Scripture verse via SMS',
-          'Direct mobile phone delivery — zero data needed',
-          'Instant phone approval status check',
-          'No password or registration account required',
-          'Simple CBE or Telebirr bank transfer',
+          '180 consecutive mornings of Scripture via SMS',
+          'Built-in 200 ETB savings (1,000 vs 1,200 ETB)',
+          'Advance renewal reminder before expiration',
+          'Direct priority subscriber assistance',
+          'Real-time remaining subscription check anytime',
         ],
       },
       {
         id: '3m',
         name: '3 Months Access',
+        shortTitle: '3 Months',
         price: '600',
         originalPrice: null,
         period: 'for 90 days',
@@ -322,25 +261,26 @@ export const LandingView: React.FC<LandingViewProps> = ({
         ],
       },
       {
-        id: '6m',
-        name: '6 Months Access',
-        price: '1,000',
-        originalPrice: '1,200',
-        period: 'for 180 days',
-        badge: 'Half-Year Choice',
-        durationSubtitle: '180 consecutive mornings',
-        savingsBadge: 'Save 200 ETB',
-        recommended: true,
-        cta: 'Start 6 Months',
+        id: '1m',
+        name: '1 Month Access',
+        shortTitle: '1 Month',
+        price: '200',
+        originalPrice: null,
+        period: 'for 30 days',
+        badge: '30-Day Starter',
+        durationSubtitle: '30 consecutive mornings',
+        savingsBadge: null,
+        recommended: false,
+        cta: 'Start 1 Month',
         description:
-          'Our most dedicated plan. Half a year of peaceful morning Scripture for you or a loved one.',
-        monthlyBreakdown: 'Only ~166 ETB / month',
+          'Start each morning centered in peace and daily Scripture, delivered quietly to your mobile phone.',
+        monthlyBreakdown: '200 ETB / month',
         features: [
-          '180 consecutive mornings of Scripture via SMS',
-          'Built-in 200 ETB savings (1,000 vs 1,200 ETB)',
-          'Advance renewal reminder before expiration',
-          'Direct priority subscriber assistance',
-          'Real-time remaining subscription check anytime',
+          'Daily morning Scripture verse via SMS',
+          'Direct mobile phone delivery — zero data needed',
+          'Instant phone approval status check',
+          'No password or registration account required',
+          'Simple CBE or Telebirr bank transfer',
         ],
       },
     ];
@@ -529,8 +469,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
       },
     ];
 
-  const currentVerse = sampleVerses[activeVerseIndex];
-
   return (
     <div className="space-y-24 sm:space-y-36 pb-20 sm:pb-32 overflow-hidden">
       {/* ========================================================
@@ -543,23 +481,30 @@ export const LandingView: React.FC<LandingViewProps> = ({
           {/* Hero Left Column: Editorial Headline & Actions */}
           <div className="lg:col-span-7 space-y-6 sm:space-y-7 text-center md:text-left">
             {/* Main Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5] leading-[1.12]">
+            <h1 className="font-bela-bereka text-[7.5rem] sm:text-[10.5rem] md:text-[12rem] lg:text-[13.5rem] xl:text-[15.5rem] font-bold tracking-tight text-[#981C00] dark:text-[#C43214] leading-[0.82] -mt-3 sm:-mt-5 mb-0! text-left">
+              ናዛዚ
+            </h1>
+
+            {/* Tagline Subheadline */}
+            <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5] leading-snug text-left mt-0!">
               {isAmharic ? (
                 <>
-                  ለዛለች ነፍስ እረፍት፣ በየዕለቱ <span className="font-bela-bereka text-[#981C00] dark:text-[#C43214]">ተስፋና</span> ብርታት
+                  ለዛለች ነፍስ እረፍት፣ በየዕለቱ{' '}
+                  <span className="text-[#981C00] dark:text-[#C43214]">ተስፋ</span>ና ብርታት
                 </>
               ) : (
                 <>
-                  Daily Spiritual <span className="text-[#981C00] dark:text-[#C43214]">Comfort</span> for the Weary Soul
+                  Rest for the weary soul, daily{' '}
+                  <span className="text-[#981C00] dark:text-[#C43214]">hope</span> and strength
                 </>
               )}
-            </h1>
+            </h2>
 
             {/* Supporting Paragraph */}
             <p className="text-base sm:text-lg text-[#706A65] dark:text-[#A8A19A] leading-relaxed max-w-xl mx-auto md:mx-0 font-normal">
               {isAmharic
-                ? 'ልብን የሚያጽናኑ እና መንፈስን የሚያድሱ የመጽሐፍ ቅዱስ ጥቅሶች በየማለዳው በቀጥታ ወደ ስልክዎ በSMS ይላካሉ። ምንም አካውንት መክፈት ሳያስፈልግ በስልክ ቁጥርዎ ብቻ ይጀምሩ።'
-                : 'Uplifting Bible scriptures and spiritual encouragement delivered directly to your mobile phone every morning. No account or password required.'}
+                ? 'ልብን የሚያጽናኑ እና መንፈስን የሚያድሱ መልክቶች በየማለዳው በቀጥታ ወደ ስልክዎ በSMS ይላካሉ።'
+                : 'Heart-comforting and spirit-refreshing messages delivered directly to your phone via SMS every morning.'}
             </p>
 
             {/* Action Buttons */}
@@ -621,43 +566,48 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   <div className="absolute inset-0 pointer-events-none rounded-[46px] bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.08] z-30" />
 
                   {/* Top iOS Status Bar */}
-                  <div className="relative pt-2.5 px-5 pb-1 flex items-center justify-between text-[#000000] dark:text-[#FFFFFF] text-[11px] font-semibold tracking-tight z-20">
-                    {/* Time & Carrier */}
-                    <div className="flex items-center gap-1.5 z-10">
-                      <span className="font-bold text-[11.5px] tracking-tight">{isAmharic ? '12:30' : '9:41'}</span>
-                      <span className="text-[9.5px] font-medium text-[#71717A] dark:text-[#A1A1AA] tracking-tight">ethio telecom</span>
+                  <div className="relative pt-3 px-5 pb-2 flex items-center justify-between text-[#000000] dark:text-[#FFFFFF] z-20">
+                    {/* Left Ear: Authentic iOS Time */}
+                    <div className="w-[68px] flex items-center justify-center z-10">
+                      <span className="font-sans font-semibold text-[12px] tracking-[-0.02em] leading-none tabular-nums">
+                        {isAmharic ? '12:30' : '9:41'}
+                      </span>
                     </div>
 
-                    {/* Dynamic Island Notch - Perfectly Centered */}
-                    <div className="absolute left-1/2 -translate-x-1/2 top-2.5 w-24 h-6 bg-black rounded-full flex items-center justify-between px-2.5 shadow-sm z-30 pointer-events-none">
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#16161a] border border-[#27272a]/70 flex items-center justify-center">
-                        <div className="w-1 h-1 rounded-full bg-[#0a0a14]" />
+                    {/* Dynamic Island — Centered Pill with Subtle Optical Camera Lens */}
+                    <div className="absolute left-1/2 -translate-x-1/2 top-2.5 w-[88px] h-[23px] bg-[#000000] rounded-full flex items-center justify-between px-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.25)] dark:ring-1 dark:ring-white/[0.12] z-30 pointer-events-none">
+                      <div className="w-2 h-2 rounded-full bg-[#0C0D12]" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#0B1020] ring-1 ring-[#1D253B]/80 flex items-center justify-center">
+                        <div className="w-1 h-1 rounded-full bg-[#2B4380]/75" />
                       </div>
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#09090b]" />
                     </div>
 
-                    {/* Carrier Signal, 4G & Battery Icons */}
-                    <div className="flex items-center gap-1.5 text-current z-10">
-                      <span className="text-[9.5px] font-bold leading-none tracking-tight">4G</span>
+                    {/* Right Ear: Authentic iOS Signal, Wi-Fi & Battery */}
+                    <div className="w-[68px] flex items-center justify-center gap-1.5 text-current z-10">
+                      {/* Cellular Signal Bars */}
+                      <svg className="w-[14px] h-[10px] shrink-0" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+                        <rect x="0.5" y="7" width="2.6" height="3.5" rx="0.9" />
+                        <rect x="4.6" y="5" width="2.6" height="5.5" rx="0.9" />
+                        <rect x="8.7" y="2.8" width="2.6" height="7.7" rx="0.9" />
+                        <rect x="12.8" y="0.5" width="2.6" height="10" rx="0.9" />
+                      </svg>
 
-                      {/* Signal Bars */}
-                      <div className="flex items-end gap-[1.5px] h-2.5">
-                        <span className="w-[2px] h-1 bg-current rounded-[0.5px]" />
-                        <span className="w-[2px] h-1.5 bg-current rounded-[0.5px]" />
-                        <span className="w-[2px] h-2 bg-current rounded-[0.5px]" />
-                        <span className="w-[2px] h-2.5 bg-current rounded-[0.5px]" />
-                      </div>
+                      {/* Wi-Fi Arcs */}
+                      <svg className="w-[13px] h-[10px] shrink-0" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true">
+                        <path d="M8 9.6a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm-3.15-2.1a4.7 4.7 0 0 1 6.3 0 .65.65 0 0 0 .92-.92 6 6 0 0 0-8.14 0 .65.65 0 0 0 .92.92Zm-2.4-2.45a8.15 8.15 0 0 1 11.1 0 .65.65 0 0 0 .92-.92 9.45 9.45 0 0 0-12.94 0 .65.65 0 0 0 .92.92ZM.97 2.6a11.6 11.6 0 0 1 14.06 0 .65.65 0 1 0 .8-1.02 12.9 12.9 0 0 0-15.66 0 .65.65 0 1 0 .8 1.02Z" />
+                      </svg>
 
-                      {/* Battery Pill */}
-                      <div className="w-5 h-2.5 rounded-[15px] border border-current p-[1px] flex items-center relative ml-0.5">
-                        <div className="w-[85%] h-full bg-current rounded-[1px]" />
-                        <div className="w-0.5 h-1 bg-current rounded-r-[0.5px] absolute -right-1 top-1/2 -translate-y-1/2" />
-                      </div>
+                      {/* iOS Battery */}
+                      <svg className="w-[21px] h-[10.5px] shrink-0" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+                        <rect x="0.75" y="0.75" width="20.5" height="10.5" rx="3.2" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+                        <rect x="2.3" y="2.3" width="15.5" height="7.4" rx="1.6" fill="currentColor" />
+                        <path d="M22.8 4.2v3.6a1.5 1.5 0 0 0 0-3.6Z" fill="currentColor" fillOpacity="0.45" />
+                      </svg>
                     </div>
                   </div>
 
                   {/* Messages App Navigation Bar - Centered Nazazi Text Profile */}
-                  <div className="relative px-4 py-2 bg-[#F9F9FB]/95 dark:bg-[#161618]/95 backdrop-blur-md border-b border-[#D1D1D6] dark:border-[#2C2C2E] flex items-center justify-center z-10">
+                  <div className="relative px-4 py-1.5 bg-[#F9F9FB]/95 dark:bg-[#161618]/95 backdrop-blur-md border-b border-[#D1D1D6] dark:border-[#2C2C2E] flex items-center justify-center z-10">
                     {/* Left Back Arrow */}
                     <div className="absolute left-3.5 flex items-center text-[#007AFF] dark:text-[#0A84FF]">
                       <ChevronLeft className="w-5 h-5 -ml-1 stroke-[2.5]" />
@@ -665,14 +615,18 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
                     {/* Centered Contact Profile */}
                     <div className="flex flex-col items-center justify-center">
-                      <div className="w-8.5 h-8.5 rounded-full bg-gradient-to-b from-[#7A1D28] to-[#981C00] text-white flex items-center justify-center font-bold text-xs shadow-xs mb-1 ring-1 ring-black/5 dark:ring-white/10">
-                        N
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#7A1D28] to-[#981C00] flex items-center justify-center shadow-xs mb-0.5 ring-1 ring-black/5 dark:ring-white/10 overflow-hidden p-1.5">
+                        <img
+                          src="/assets/aistudio/White_Flame_Shield_Emblem_4bee9219.png"
+                          alt="Nazazi Text"
+                          className="w-full h-full object-contain mix-blend-screen select-none"
+                        />
                       </div>
                       <div className="flex items-center gap-1">
-                        <span className="text-[13px] font-bold text-[#000000] dark:text-[#FFFFFF] leading-none tracking-tight">
+                        <span className="text-[12px] font-bold text-[#000000] dark:text-[#FFFFFF] leading-none tracking-tight">
                           Nazazi Text
                         </span>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#007AFF] fill-[#007AFF] text-white inline-block shrink-0" />
+                        <CheckCircle2 className="w-3 h-3 text-[#007AFF] fill-[#007AFF] text-white inline-block shrink-0" />
                       </div>
                     </div>
 
@@ -683,87 +637,109 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   </div>
 
                   {/* Real SMS Conversation Thread Canvas */}
-                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-end space-y-3 bg-[#FFFFFF] dark:bg-[#000000] overflow-hidden">
-                    {/* Previous Day Contextual SMS */}
-                    <div className="opacity-75 flex flex-col items-start max-w-[88%] space-y-1 mb-1">
-                      <div className="bg-[#E9E9EB] dark:bg-[#26252A] text-[#1C1C1E] dark:text-[#E5E5EA] rounded-2xl rounded-bl-[4px] p-2.5 text-[11px] leading-relaxed shadow-2xs font-amharic">
-                        <span className="font-semibold text-[#981C00] dark:text-[#E89382] mr-1 block text-[10.5px]">
-                          {isAmharic ? 'ትናንት • ኢሳይያስ 26:4' : 'Yesterday • Isaiah 26:4'}
-                        </span>
-                        {isAmharic
-                          ? '«በእግዚአብሔር ለዘላለም ታመኑ፥ እግዚአብሔር አምላክ የዘላለም አለት ነውና።»'
-                          : '"Trust in the LORD forever, for the LORD GOD is an everlasting rock."'}
-                      </div>
-                      <span className="text-[8.5px] text-[#8E8E93] pl-2">
-                        {isAmharic ? 'ትናንት 12:30 ጥዋት' : 'Yesterday 6:30 AM'}
-                      </span>
-                    </div>
-
-                    {/* Centered Date Badge */}
-                    <div className="text-center my-0.5">
-                      <span className="text-[10px] font-semibold text-[#8E8E93] bg-[#E5E5EA]/75 dark:bg-[#2C2C2E]/75 px-3 py-0.5 rounded-full shadow-2xs">
-                        {isAmharic ? `ዛሬ ${currentVerse.time}` : `Today ${currentVerse.time}`}
-                      </span>
-                    </div>
-
-                    {/* Text Message Divider */}
-                    <div className="text-center pb-0.5">
-                      <span className="text-[8.5px] uppercase tracking-wider text-[#8E8E93] font-bold">
-                        {isAmharic ? 'የጽሑፍ መልእክት • SMS' : 'Text Message • SMS'}
-                      </span>
-                    </div>
-
-                    {/* Single Authentic Received SMS Message Bubble */}
-                    <div className="flex flex-col items-start max-w-[95%] space-y-1">
-                      <div className="relative bg-[#E9E9EB] dark:bg-[#26252A] text-[#000000] dark:text-[#FFFFFF] rounded-2xl rounded-bl-[4px] p-3.5 sm:p-4 shadow-xs border border-black/5 dark:border-white/5 space-y-2">
-                        {/* Scripture Reference Header */}
-                        <div className="flex items-center justify-between border-b border-black/6 dark:border-white/10 pb-1.5">
-                          <span className="text-[12px] font-bold text-[#981C00] dark:text-[#E89382] tracking-wide font-sans">
-                            {currentVerse.reference}
+                  <div className="px-3 sm:px-3.5 py-2.5 flex-1 flex flex-col justify-end gap-1.5 bg-[#FFFFFF] dark:bg-[#000000] overflow-hidden">
+                    {[
+                      {
+                        id: 'msg-1',
+                        am: 'የክርስቶስ ፍቅር ብቻ ሊሞላው የሚችለው የልብ ባዶነት አለ ::',
+                        en: 'There is an emptiness of heart that only the love of Christ can fill.',
+                        time: '6:00 AM',
+                        dateAfter: 'Saturday, December 12',
+                      },
+                      {
+                        id: 'msg-2',
+                        am: 'ክርስቶስ ከባዱን ውጊያ የሚሰጠው ለጠንካራ ወታደሮቹ ነው :: ክርስቶስን ጦር ጋሻ አድርገን እንዋጋ ::',
+                        en: 'Christ gives the hardest battles to His strongest soldiers. Let us fight with Christ as our shield.',
+                        time: '6:00 AM',
+                        dateAfter: 'Sunday, December 13',
+                      },
+                      {
+                        id: 'msg-3',
+                        am: 'ተስፋ ከቆረጥክ በመስቀል ላይ ከጌታ ቀኝ የተሰቀለውን ወንበዴ አስብ ያለቀ ታሪክ እንደ አዲስ ነው የተጀመረው !',
+                        en: "If you lose hope, remember the thief on the cross at the Lord's right—a finished story began anew!",
+                        time: '6:00 AM',
+                        dateAfter: 'Monday, December 14',
+                      },
+                      {
+                        id: 'msg-4',
+                        am: 'ጌታዬ ሆይ አንተ እኔ ለራሴ ከማስበው በላይ ታስብልኛለህና ሀሳቤን ሁሉ ባንተ ላይ እንድጥል እርዳኝ !',
+                        en: 'My Lord, since You care for me more than I care for myself, help me cast all my cares upon You!',
+                        time: '6:00 AM',
+                        dateAfter: 'Tuesday, December 15',
+                      },
+                      {
+                        id: 'msg-5',
+                        am: 'እግዚአብሔርን ወዳጁ የሚያደርግ ሰው ፈጽሞ ብቻውን አይደለም ::',
+                        en: 'The one who makes God their friend is never truly alone.',
+                        time: '6:00 AM',
+                        dateAfter: 'Wednesday, December 16',
+                      },
+                      {
+                        id: 'msg-6',
+                        am: 'ሳልጠይቅህ ስለሰጠኸኝ ጠይቄህም ስላልሰጠኸኝ ተመስገን ስለማይነገር ስጦታህም ተመስገን ::',
+                        en: 'Thank You for what You gave me without me asking, and thank You for what You withheld when I asked—thank You for Your indescribable gift.',
+                        time: '6:00 AM',
+                        dateAfter: 'Thursday, December 17',
+                      },
+                      {
+                        id: 'msg-7',
+                        am: 'እግዚአብሔር ታሪካችንን ከመጨረሻው ጀምሮ ያውቀዋል፤ ስለዚህ መሀሉን አይተን አንደንግጥ !',
+                        en: 'God knows our story from the end; therefore let us not be alarmed by the middle!',
+                        time: '6:00 AM',
+                        dateAfter: null,
+                      },
+                    ].map((msg, idx) => (
+                      <React.Fragment key={msg.id}>
+                        <motion.div
+                          initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={{
+                            duration: 0.38,
+                            delay: 0.08 + idx * 0.09,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="flex items-end gap-1.5"
+                        >
+                          <div className="max-w-[79%] bg-[#E9E9EB] dark:bg-[#26252A] text-[#000000] dark:text-[#FFFFFF] rounded-[16px] px-3 py-1.5 shadow-2xs border border-black/[0.04] dark:border-white/[0.06]">
+                            <p className="text-[10.5px] leading-[1.45] text-[#000000] dark:text-[#FFFFFF] font-medium font-amharic">
+                              {isAmharic ? msg.am : msg.en}
+                            </p>
+                          </div>
+                          <span className="text-[8.5px] text-[#8E8E93] font-medium shrink-0 pb-0.5 tabular-nums">
+                            {msg.time}
                           </span>
-                          <span className="text-[8.5px] font-bold uppercase tracking-wider text-[#8E8E93] bg-black/5 dark:bg-white/10 px-1.5 py-0.2 rounded">
-                            SMS
-                          </span>
-                        </div>
+                        </motion.div>
 
-                        {/* Scripture Verse Quote */}
-                        <p className="text-[13px] leading-[1.6] text-[#000000] dark:text-[#FFFFFF] font-semibold font-amharic">
-                          {currentVerse.verse}
-                        </p>
-
-                        {/* Pastoral Encouragement */}
-                        <p className="text-[12px] leading-[1.65] text-[#2C2C2E] dark:text-[#E5E5EA] font-normal font-amharic">
-                          {currentVerse.reflection}
-                        </p>
-
-                        {/* Ministry Sign-off */}
-                        <div className="pt-2 border-t border-black/6 dark:border-white/10 flex items-center justify-between text-[10.5px] text-[#636366] dark:text-[#A1A1A6] font-medium font-amharic">
-                          <span>{currentVerse.signoff}</span>
-                          <span className="text-[8.5px] font-bold text-[#8E8E93]">SMS</span>
-                        </div>
-                      </div>
-
-                      {/* Delivery Status Metadata */}
-                      <div className="flex items-center gap-1.5 pl-2 pt-0.5 text-[9.5px] text-[#8E8E93] font-medium">
-                        <span>{isAmharic ? `ዛሬ ${currentVerse.time}` : `Today ${currentVerse.time}`}</span>
-                        <span>•</span>
-                        <span>{isAmharic ? 'በSMS ደርሷል' : 'Delivered via SMS'}</span>
-                        <Check className="w-2.5 h-2.5 text-[#34C759] stroke-[2.5]" />
-                      </div>
-                    </div>
+                        {msg.dateAfter && (
+                          <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{
+                              duration: 0.3,
+                              delay: 0.12 + idx * 0.09,
+                            }}
+                            className="text-center py-0.5"
+                          >
+                            <span className="text-[9px] text-[#8E8E93] font-medium">
+                              {msg.dateAfter}
+                            </span>
+                          </motion.div>
+                        )}
+                      </React.Fragment>
+                    ))}
                   </div>
 
                   {/* Messages Compose Bar & Bottom Home Indicator */}
-                  <div className="bg-[#F9F9FB] dark:bg-[#161618] border-t border-[#D1D1D6] dark:border-[#2C2C2E] px-3.5 pt-2.5 pb-2.5">
+                  <div className="bg-[#F9F9FB] dark:bg-[#161618] border-t border-[#D1D1D6] dark:border-[#2C2C2E] px-3.5 pt-2 pb-2">
                     <div className="flex items-center gap-2">
                       {/* Plus icon */}
-                      <div className="w-7 h-7 rounded-full bg-[#E5E5EA] dark:bg-[#2C2C2E] flex items-center justify-center text-[#8E8E93] shrink-0">
-                        <Plus className="w-4 h-4" />
+                      <div className="w-6.5 h-6.5 rounded-full bg-[#E5E5EA] dark:bg-[#2C2C2E] flex items-center justify-center text-[#8E8E93] shrink-0">
+                        <Plus className="w-3.5 h-3.5" />
                       </div>
 
                       {/* Text Input Pill */}
-                      <div className="flex-1 h-8 px-3.5 rounded-full border border-[#D1D1D6] dark:border-[#3A3A3C] bg-white dark:bg-black flex items-center justify-between text-xs text-[#8E8E93]">
-                        <span className="text-[11px] truncate">
+                      <div className="flex-1 h-7 px-3 rounded-full border border-[#D1D1D6] dark:border-[#3A3A3C] bg-white dark:bg-black flex items-center justify-between text-xs text-[#8E8E93]">
+                        <span className="text-[10.5px] truncate">
                           {isAmharic ? 'የጽሑፍ መልእክት (SMS)...' : 'Text Message (SMS)...'}
                         </span>
                         <Mic className="w-3.5 h-3.5 text-[#8E8E93] shrink-0" />
@@ -771,31 +747,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     </div>
 
                     {/* Bottom Home Swipe Bar */}
-                    <div className="w-32 h-1 bg-[#1C1C1E] dark:bg-[#FFFFFF] rounded-full mx-auto mt-2.5 opacity-35" />
+                    <div className="w-28 h-1 bg-[#1C1C1E] dark:bg-[#FFFFFF] rounded-full mx-auto mt-2 opacity-35" />
                   </div>
                 </div>
-              </div>
-            </div>
-
-            {/* Interactive Day/Verse Switcher Controls */}
-            <div className="mt-5 flex flex-col items-center gap-2">
-              <span className="text-xs text-[#706A65] dark:text-[#A8A19A] font-semibold">
-                {isAmharic ? 'የናሙና መልእክቶችን ይመልከቱ:' : 'Preview daily morning messages:'}
-              </span>
-              <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#EAE5DF] dark:bg-[#25221F] border border-[#DCD6CE] dark:border-[#332E2A]">
-                {sampleVerses.map((v, i) => (
-                  <button
-                    key={v.reference}
-                    onClick={() => setActiveVerseIndex(i)}
-                    className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${activeVerseIndex === i
-                      ? 'bg-[#981C00] text-white shadow-xs'
-                      : 'text-[#706A65] dark:text-[#A8A19A] hover:text-[#24211F] dark:hover:text-[#FAF8F5]'
-                      }`}
-                  >
-                    <span>{v.day}</span>
-                    <span className="ml-1 opacity-80 text-[10px]">({v.reference.split(' ')[0]})</span>
-                  </button>
-                ))}
               </div>
             </div>
           </div>
@@ -808,50 +762,29 @@ export const LandingView: React.FC<LandingViewProps> = ({
           ======================================================== */}
       <section id="how-it-works" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-20">
         <div className="border-t border-dashed border-[#DDD7CF] dark:border-[#2C2825] py-20 sm:py-24">
-          <div className="max-w-3xl mx-auto rounded-[15px] p-7 sm:p-10 bg-[#FFFFFF] dark:bg-[#1D1A18] border border-[#E8E4DF] dark:border-[#2C2825] space-y-6">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
+          <div className="max-w-2xl mx-auto space-y-5">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
               {isAmharic ? 'ናዛዚ ምንድነው?' : 'What is Nazazi?'}
             </h2>
 
-            <p className="text-sm sm:text-base text-[#57524E] dark:text-[#C4BDB6] leading-relaxed">
+            <p className="text-base sm:text-lg text-[#57524E] dark:text-[#C4BDB6] leading-relaxed">
               {isAmharic
-                ? '«ናዛዚ» ማለት አጽናኝ ማለት ነው። በየማለዳው ልክ 12:30 ላይ የተመረጡ የመጽሐፍ ቅዱስ ጥቅሶችንና የማጽናኛ መልእክቶችን ያለ ኢንተርኔት በቀጥታ በSMS ወደ ስልክዎ የሚያደርስ ዕለታዊ መንፈሳዊ አገልግሎት ነው።'
-                : 'Nazazi means “Comforter.” It is a daily spiritual service that delivers carefully chosen Bible verses and comforting reflections straight to your phone via SMS every morning—no internet, app, or account required.'}
+                ? '«ናዛዚ» ማለት አጽናኝ ማለት ነው። በየማለዳው ልክ 12:30 ላይ ልብን የሚያጽናኑ እና መንፈስን የሚያድሱ መልእክቶችን ያለ ኢንተርኔት ወይም ስማርት ስልክ በቀጥታ በመደበኛ SMS ወደ ስልክዎ የሚያደርስ ዕለታዊ መንፈሳዊ አገልግሎት ነው።'
+                : 'Nazazi means “Comforter.” It is a daily spiritual service that delivers heart-comforting and spirit-refreshing messages directly to your phone via standard SMS every morning—no internet connection or smartphone required.'}
             </p>
 
-            <ul className="pt-5 border-t border-[#ECE7E1] dark:border-[#2C2723] space-y-3 text-sm text-[#24211F] dark:text-[#FAF8F5]">
-              <li className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-[#981C00] dark:text-[#C43214] shrink-0 mt-0.5" />
-                <span>
-                  {isAmharic
-                    ? 'ያለ ኢንተርኔትና ስማርት ስልክ በማንኛውም ሞባይል በመደበኛ SMS ይደርሳል።'
-                    : 'Works offline on any mobile phone via standard SMS—no data needed.'}
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-[#981C00] dark:text-[#C43214] shrink-0 mt-0.5" />
-                <span>
-                  {isAmharic
-                    ? 'ያለ ፓስወርድና አካውንት በስልክ ቁጥርዎ ብቻ በቴሌብር ወይም በንግድ ባንክ (CBE) ይመዝገቡ።'
-                    : 'No account or password needed—subscribe with your phone number via Telebirr or CBE.'}
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-[#981C00] dark:text-[#C43214] shrink-0 mt-0.5" />
-                <span>
-                  {isAmharic
-                    ? 'ለራስዎ ወይም ለወላጆችዎና ለሚወዷቸው ሰዎች በስልክ ቁጥራቸው በስጦታ ማስመዝገብ ይችላሉ።'
-                    : 'Subscribe for yourself or gift daily morning Scripture to parents and loved ones.'}
-                </span>
-              </li>
-            </ul>
+            <p className="text-base sm:text-lg text-[#57524E] dark:text-[#C4BDB6] leading-relaxed">
+              {isAmharic
+                ? 'ምንም አካውንት ወይም የይለፍ ቃል መክፈት ሳያስፈልግ በስልክ ቁጥርዎ ብቻ በቴሌብር ወይም በንግድ ባንክ (CBE) መመዝገብ ይችላሉ፤ ለራስዎ ወይም ለወላጆችዎና ለሚወዷቸው ሰዎችም በስጦታ ማስመዝገብ ይቻላል።'
+                : 'You can subscribe in moments using only your phone number via Telebirr or CBE without creating an account or password—either for yourself or as a daily gift for parents and loved ones.'}
+            </p>
 
             <div className="pt-2">
               <a
                 href="#pricing"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#981C00] dark:text-[#E89382] hover:underline"
               >
-                <span>{isAmharic ? 'የአገልግሎት አማራጮችን ይመልከቱ' : 'View subscription plans'}</span>
+                <span>{isAmharic ? 'ይመዝገቡ' : 'Subscribe'}</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
             </div>
@@ -911,22 +844,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   }`}
               >
                 <div className="space-y-4">
-                  {/* Card Header: Title & Integrated Badge */}
-                  <div className="flex items-center justify-between pb-3 border-b border-[#ECE7E1] dark:border-[#2C2723]">
-                    <h3 className="text-lg font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight">
-                      {plan.name}
-                    </h3>
-                    {plan.recommended ? (
-                      <span className="text-[11px] font-semibold text-[#8F2B14] dark:text-[#E89382] bg-[#FAF0ED] dark:bg-[#321C18] px-2.5 py-0.5 rounded-md border border-[#F3D5CD] dark:border-[#4A2620]">
-                        {plan.badge}
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-medium text-[#706A65] dark:text-[#A8A19A] bg-[#F2EDE7] dark:bg-[#25201C] px-2 py-0.5 rounded-md">
-                        {plan.badge}
-                      </span>
-                    )}
-                  </div>
-
                   {/* Price Block */}
                   <div className="pt-1 pb-1 space-y-1">
                     {plan.originalPrice ? (
@@ -934,33 +851,33 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         <span className="text-xs text-[#8A847E] dark:text-[#918B84] line-through tabular-nums">
                           {plan.originalPrice} {isAmharic ? 'ብር' : 'ETB'}
                         </span>
-                        {plan.savingsBadge && (
-                          <span className="text-[10.5px] font-semibold text-[#8F2B14] dark:text-[#E89382] bg-[#FAF0ED] dark:bg-[#321C18] px-2 py-0.5 rounded-md">
-                            {plan.savingsBadge}
-                          </span>
-                        )}
                       </div>
                     ) : (
                       <div className="h-5" />
                     )}
 
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-3xl sm:text-4xl font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight tabular-nums font-sans">
-                        {plan.price}
+                    <div className="flex items-center gap-3.5">
+                      <span className="text-3xl sm:text-4xl font-bold text-[#24211F] dark:text-[#FAF8F5] tracking-tight leading-none whitespace-nowrap">
+                        {plan.shortTitle}
                       </span>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-semibold text-[#24211F] dark:text-[#FAF8F5] leading-none">
-                          {isAmharic ? 'ብር' : 'ETB'}
+                      <div
+                        className={`flex flex-col items-start gap-1 pl-3 border-l-2 ${plan.recommended
+                          ? 'border-[#981C00] dark:border-[#C43214]'
+                          : 'border-[#C9C0B5] dark:border-[#4A423B]'
+                          }`}
+                      >
+                        <span
+                          className={`inline-block px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-bold tabular-nums leading-snug whitespace-nowrap ${plan.recommended
+                            ? 'bg-[#981C00]/12 text-[#801600] dark:bg-[#C43214]/25 dark:text-[#FFD8D0]'
+                            : 'bg-[#EDE6DD] text-[#24211F] dark:bg-[#2E2824] dark:text-[#FAF8F5]'
+                            }`}
+                        >
+                          {plan.price} {isAmharic ? 'ብር' : 'ETB'}
                         </span>
-                        <span className="text-[11px] text-[#706A65] dark:text-[#A8A19A] pt-0.5">
+                        <span className="text-[11px] font-medium text-[#706A65] dark:text-[#A8A19A] pl-0.5 leading-tight whitespace-nowrap">
                           {plan.period}
                         </span>
                       </div>
-                    </div>
-
-                    {/* Monthly Breakdown Value Tag */}
-                    <div className="text-[11px] font-medium text-[#8F2B14] dark:text-[#E89382] pt-0.5">
-                      {plan.monthlyBreakdown}
                     </div>
                   </div>
 

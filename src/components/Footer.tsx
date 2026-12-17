@@ -42,8 +42,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenVerifyModal })
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded bg-[#981C00] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                N
+              <div className="w-8 h-8 rounded-[10px] bg-[#981C00] flex items-center justify-center shadow-xs overflow-hidden p-1.5 shrink-0">
+                <img
+                  src="/assets/aistudio/White_Flame_Shield_Emblem_4bee9219.png"
+                  alt="ናዛዚ"
+                  className="w-full h-full object-contain mix-blend-screen select-none"
+                />
               </div>
               <span className="font-bela-bereka text-2xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5] leading-none">
                 ናዛዚ
