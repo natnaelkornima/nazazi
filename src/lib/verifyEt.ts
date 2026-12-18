@@ -142,8 +142,9 @@ function verifyEtHttpRequest(
         }
       );
 
+      const reqTimeoutMs = options.timeoutMs || 10000;
       req.on('timeout', () => {
-        req.destroy(new Error('Verify.et connection timeout (15s)'));
+        req.destroy(new Error(`Verify.et connection timeout (${Math.round(reqTimeoutMs / 1000)}s)`));
       });
 
       req.on('error', (err: any) => {
@@ -203,8 +204,13 @@ export async function verifyTransactionWithVerifyEt(params: VerifyEtParams): Pro
     payload.bank = chosenBank;
   }
   payload.reference = cleanRef;
+
+  const isLegacyCbeFt = chosenBank === 'cbe' && /^FT[0-9A-Za-z]{8,18}$/i.test(cleanRef);
   if (params.suffix) {
     payload.suffix = params.suffix.trim();
+  } else if (isLegacyCbeFt) {
+    // Verify.et requires the last 8 digits of the receiver CBE account for legacy FT references
+    payload.suffix = OFFICIAL_NAZAZI_ACCOUNTS.cbe.accountNumber.slice(-8);
   }
   if (params.phoneNumber) {
     payload.phoneNumber = params.phoneNumber.trim();
@@ -213,7 +219,11 @@ export async function verifyTransactionWithVerifyEt(params: VerifyEtParams): Pro
   // Ensure settlement account matches official Nazazi CBE or Telebirr account
   const targetSettlementAccount =
     params.settlementAccount ||
-    (chosenBank === 'cbe' ? '1000432169948' : chosenBank === 'telebirr' ? '0953886865' : undefined);
+    (chosenBank === 'cbe'
+      ? OFFICIAL_NAZAZI_ACCOUNTS.cbe.accountNumber
+      : chosenBank === 'telebirr'
+      ? OFFICIAL_NAZAZI_ACCOUNTS.telebirr.accountNumber
+      : undefined);
   if (targetSettlementAccount) {
     payload.settlementAccount = targetSettlementAccount.trim();
   }
@@ -389,6 +399,12 @@ function parseVerifyEtResponse(json: any): VerifyEtResult {
   const receiverName =
     result?.receiverName ||
     dataItem?.receiverName ||
+    result?.receiver_name ||
+    dataItem?.receiver_name ||
+    result?.recipientName ||
+    dataItem?.recipientName ||
+    result?.toName ||
+    dataItem?.toName ||
     result?.creditorName ||
     dataItem?.creditorName ||
     result?.beneficiaryName ||
@@ -397,10 +413,20 @@ function parseVerifyEtResponse(json: any): VerifyEtResult {
   const receiverAccount =
     result?.receiverAccount ||
     dataItem?.receiverAccount ||
+    result?.receiver_account ||
+    dataItem?.receiver_account ||
+    result?.recipientAccount ||
+    dataItem?.recipientAccount ||
+    result?.toAccount ||
+    dataItem?.toAccount ||
     result?.accountNumber ||
     dataItem?.accountNumber ||
+    result?.account_number ||
+    dataItem?.account_number ||
     result?.creditedAccount ||
     dataItem?.creditedAccount ||
+    result?.creditedAccountNumber ||
+    dataItem?.creditedAccountNumber ||
     result?.settlementAccount ||
     dataItem?.settlementAccount ||
     result?.receiverPhone ||

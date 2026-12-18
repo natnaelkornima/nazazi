@@ -10,7 +10,7 @@ import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { PaymentSubmission } from '../types';
 import { validateFullName, validateStrict09Phone } from '../lib/validation';
-import { parseEthiopianPaymentSms } from '../lib/smsParser';
+import { parseEthiopianPaymentSms, OFFICIAL_NAZAZI_ACCOUNTS } from '../lib/smsParser';
 import { cn } from '@/lib/utils';
 import {
   User,
@@ -263,15 +263,15 @@ export const SubscribeModal: React.FC<SubscribeModalProps> = ({
       key: 'cbe',
       name: isAmharic ? 'CBE (ንግድ ባንክ)' : 'Commercial Bank of Ethiopia (CBE)',
       shortName: 'CBE',
-      accountNumber: '1000432169948',
-      holder: 'Eyuel Habtamu Enyew',
+      accountNumber: OFFICIAL_NAZAZI_ACCOUNTS.cbe.accountNumber,
+      holder: OFFICIAL_NAZAZI_ACCOUNTS.cbe.holder,
     },
     {
       key: 'telebirr',
       name: isAmharic ? 'Telebirr (ቴሌብር)' : 'Telebirr',
       shortName: 'Telebirr',
-      accountNumber: '0953886865',
-      holder: 'Abel Merga Gonder',
+      accountNumber: OFFICIAL_NAZAZI_ACCOUNTS.telebirr.accountNumber,
+      holder: OFFICIAL_NAZAZI_ACCOUNTS.telebirr.holder,
     },
   ];
 

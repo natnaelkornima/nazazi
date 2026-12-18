@@ -252,7 +252,7 @@ export async function POST(req: NextRequest) {
         });
 
         if (verification.verified && verification.status === 'success') {
-          // 🔒 1. Check receiver account & holder (CBE: 1000432169948 / Eyuel Habtamu Enyew, Telebirr: 0953886865 / Abel Merga Gonder)
+          // 🔒 1. Check receiver account & holder (CBE: 1000423589083 / Abel Merga Gonder, Telebirr: 0953886865 / Abel Merga Gonder)
           const receiverValidation = validatePaymentReceiver(verification, autoBank);
 
           if (!receiverValidation.isValidReceiver) {
@@ -296,7 +296,7 @@ export async function POST(req: NextRequest) {
               senderName: parsed.extractedSenderName || name.trim(),
               receiverName:
                 parsed.extractedReceiverName ||
-                (verifiedBank === 'cbe' ? 'Eyuel Habtamu Enyew' : 'Abel Merga Gonder'),
+                (verifiedBank === 'cbe' ? OFFICIAL_NAZAZI_ACCOUNTS.cbe.holder : OFFICIAL_NAZAZI_ACCOUNTS.telebirr.holder),
               timestamp: new Date().toISOString(),
               verificationMethod: 'sms_verified',
             };

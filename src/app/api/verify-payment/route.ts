@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
 
     if (verification.verified && verification.status === 'success') {
       // 🔒 1. STRICT RECEIVER & ACCOUNT HOLDER VALIDATION:
-      // Must be made to the official accounts displayed on the website (CBE: 1000432169948 / Eyuel Habtamu Enyew, Telebirr: 0953886865 / Abel Merga Gonder)
+      // Must be made to the official accounts displayed on the website (CBE: 1000423589083 / Abel Merga Gonder, Telebirr: 0953886865 / Abel Merga Gonder)
       const receiverValidation = validatePaymentReceiver(verification, bank);
       if (!receiverValidation.isValidReceiver) {
         return NextResponse.json(
@@ -305,7 +305,7 @@ export async function POST(req: NextRequest) {
               senderName: parsedInput.extractedSenderName || rawName,
               receiverName:
                 parsedInput.extractedReceiverName ||
-                (detectedBank === 'cbe' ? 'Eyuel Habtamu Enyew' : 'Abel Merga Gonder'),
+                (detectedBank === 'cbe' ? OFFICIAL_NAZAZI_ACCOUNTS.cbe.holder : OFFICIAL_NAZAZI_ACCOUNTS.telebirr.holder),
               timestamp: nowIso,
               transactionNumber: reference,
               verificationMethod: 'sms_verified',

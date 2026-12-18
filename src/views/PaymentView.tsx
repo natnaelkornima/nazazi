@@ -13,7 +13,7 @@ import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { PaymentSubmission } from '../types';
 import { validateFullName, validateEthiopianPhone } from '../lib/validation';
-import { parseEthiopianPaymentSms } from '../lib/smsParser';
+import { parseEthiopianPaymentSms, OFFICIAL_NAZAZI_ACCOUNTS } from '../lib/smsParser';
 import { cn } from '../lib/utils';
 import {
   CreditCard,
@@ -540,15 +540,15 @@ export const PaymentView: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => copyToClipboard('1000432169948', 'CBE Account Number')}
+                    onClick={() => copyToClipboard(OFFICIAL_NAZAZI_ACCOUNTS.cbe.accountNumber, 'CBE Account Number')}
                     className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-700/60 transition-colors cursor-pointer"
                     title="Copy Account Number"
                   >
                     <Copy className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <p className="font-mono text-sm font-extrabold tracking-wider text-white select-all">1000432169948</p>
-                <p className="text-[11px] text-zinc-400">Account: Eyuel Habtamu Enyew</p>
+                <p className="font-mono text-sm font-extrabold tracking-wider text-white select-all">{OFFICIAL_NAZAZI_ACCOUNTS.cbe.accountNumber}</p>
+                <p className="text-[11px] text-zinc-400">Account: {OFFICIAL_NAZAZI_ACCOUNTS.cbe.holder}</p>
               </div>
 
               {/* Telebirr */}
@@ -560,15 +560,15 @@ export const PaymentView: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => copyToClipboard('0953886865', 'Telebirr Phone Number')}
+                    onClick={() => copyToClipboard(OFFICIAL_NAZAZI_ACCOUNTS.telebirr.accountNumber, 'Telebirr Phone Number')}
                     className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-700/60 transition-colors cursor-pointer"
                     title="Copy Phone Number"
                   >
                     <Copy className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <p className="font-mono text-sm font-extrabold tracking-wider text-white select-all">0953886865</p>
-                <p className="text-[11px] text-zinc-400">Account: Abel Merga Gonder</p>
+                <p className="font-mono text-sm font-extrabold tracking-wider text-white select-all">{OFFICIAL_NAZAZI_ACCOUNTS.telebirr.accountNumber}</p>
+                <p className="text-[11px] text-zinc-400">Account: {OFFICIAL_NAZAZI_ACCOUNTS.telebirr.holder}</p>
               </div>
             </div>
           </Card>
