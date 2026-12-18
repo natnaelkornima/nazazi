@@ -205,7 +205,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
           'ቀንዎን በየማለዳው በሚደርሱ የእግዚአብሔር ቃላት በሰላም ለመጀመር የሚያስችል የመነሻ እቅድ።',
         monthlyBreakdown: '200 ብር / በወር',
         features: [
-          'በየማለዳው የሚደርስ የእለቱ የመጽሐፍ ቅዱስ ቃል',
+          'በየማለዳው የሚደርስ የሚያበረታ ቃል',
           'ያለ ኢንተርኔት በቀጥታ በማንኛውም ስልክ በ SMS',
           'ቀጥተኛ የቴሌብር ወይም የንግድ ባንክ ክፍያ',
           'ምንም መለያ ወይም የይለፍ ቃል (Password) አይጠይቅም',
@@ -476,8 +476,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
           Editorial, calm, high-contrast, uncluttered.
           Includes authentic SMS preview inside realistic phone.
           ======================================================== */}
-      <section className="pt-12 sm:pt-16 lg:pt-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+      <section className="min-h-[calc(100svh-4rem)] flex items-center py-10 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           {/* Hero Left Column: Editorial Headline & Actions */}
           <div className="lg:col-span-7 space-y-6 sm:space-y-7 text-center md:text-left">
             {/* Main Headline */}
@@ -754,7 +754,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
           Clean, editorial explanation of Nazazi with generous breathing room.
           ======================================================== */}
       <section id="how-it-works" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-20">
-        <div className="border-t border-dashed border-[#DDD7CF] dark:border-[#2C2825] py-20 sm:py-24">
+        <div className="mt-12 sm:mt-20 border-t border-dashed border-[#DDD7CF] dark:border-[#2C2825] py-24 sm:py-28">
           <div className="max-w-2xl mx-auto space-y-5">
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#24211F] dark:text-[#FAF8F5]">
               {isAmharic ? 'ናዛዚ ምንድነው?' : 'What is Nazazi?'}
