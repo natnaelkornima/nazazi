@@ -15,7 +15,9 @@ CREATE TABLE IF NOT EXISTS public.registrations (
     verification_method TEXT DEFAULT 'verify_et',
     payment_image_url TEXT DEFAULT '',
     created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
-    reviewed_at TIMESTAMPTZ
+    reviewed_at TIMESTAMPTZ,
+    verified_at TIMESTAMPTZ,
+    verify_request_id TEXT
 );
 
 -- 2. Non-destructive migration if table already exists without certain columns
@@ -27,6 +29,8 @@ ALTER TABLE public.registrations ADD COLUMN IF NOT EXISTS plan_name TEXT DEFAULT
 ALTER TABLE public.registrations ADD COLUMN IF NOT EXISTS amount NUMERIC DEFAULT 200;
 ALTER TABLE public.registrations ADD COLUMN IF NOT EXISTS payment_image_url TEXT DEFAULT '';
 ALTER TABLE public.registrations ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+ALTER TABLE public.registrations ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
+ALTER TABLE public.registrations ADD COLUMN IF NOT EXISTS verify_request_id TEXT;
 
 -- Drop NOT NULL constraint on payment_image_url if previously set
 ALTER TABLE public.registrations ALTER COLUMN payment_image_url DROP NOT NULL;

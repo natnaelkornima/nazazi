@@ -1576,9 +1576,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
             <div className="py-12 text-center text-xs text-[#706A65] dark:text-[#A8A29D] space-y-3 bg-[#FAF8F5]/60 dark:bg-[#1A1816]/40 rounded-[15px] border border-dashed border-[#DDD7CF] dark:border-[#2C2825]">
               <AlertCircle className="w-8 h-8 mx-auto text-[#706A65]/50" />
               <div>
-                <p className="font-semibold text-[#24211F] dark:text-[#FAF8F5] text-sm">No registrations found</p>
-                <p className="text-[#706A65] dark:text-[#A8A29D] text-xs mt-0.5">
-                  Submissions will appear here in real-time.
+                <p className="font-semibold text-[#24211F] dark:text-[#FAF8F5] text-sm">
+                  {connectionInfo.dbError ? 'Database connection issue' : 'No registrations found'}
+                </p>
+                <p className="text-[#706A65] dark:text-[#A8A29D] text-xs mt-0.5 max-w-md mx-auto">
+                  {connectionInfo.dbError
+                    ? connectionInfo.dbError
+                    : 'Submissions will appear here in real-time.'}
                 </p>
               </div>
               <Button
@@ -1702,10 +1706,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
                               <>
                                 <button
                                   type="button"
-                                  onClick={(e) => {
+                                  onClick={async (e) => {
                                     e.stopPropagation();
-                                    approvePayment(sub.id, sub.userPhone);
-                                    success('Approved', `Activated ${sub.userPhone}`);
+                                    try {
+                                      await approvePayment(sub.id, sub.userPhone);
+                                      success('Approved', `Activated ${sub.userPhone}`);
+                                    } catch (err) {
+                                      error('Approve Failed', err instanceof Error ? err.message : 'Could not update Supabase.');
+                                    }
                                   }}
                                   className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-[15px] text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition-all cursor-pointer shadow-xs"
                                   title="Approve registration"
@@ -1714,10 +1722,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={(e) => {
+                                  onClick={async (e) => {
                                     e.stopPropagation();
-                                    rejectPayment(sub.id, sub.userPhone);
-                                    info('Rejected', `Marked ${sub.userPhone} as rejected`);
+                                    try {
+                                      await rejectPayment(sub.id, sub.userPhone);
+                                      info('Rejected', `Marked ${sub.userPhone} as rejected`);
+                                    } catch (err) {
+                                      error('Reject Failed', err instanceof Error ? err.message : 'Could not update Supabase.');
+                                    }
                                   }}
                                   className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-[15px] text-xs font-medium text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 transition-all cursor-pointer border border-rose-300 dark:border-rose-900"
                                   title="Reject registration"
@@ -1744,10 +1756,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
                             {sub.status === 'rejected' && (
                               <button
                                 type="button"
-                                onClick={(e) => {
+                                onClick={async (e) => {
                                   e.stopPropagation();
-                                  approvePayment(sub.id, sub.userPhone);
-                                  success('Approved', `Activated ${sub.userPhone}`);
+                                  try {
+                                    await approvePayment(sub.id, sub.userPhone);
+                                    success('Approved', `Activated ${sub.userPhone}`);
+                                  } catch (err) {
+                                    error('Approve Failed', err instanceof Error ? err.message : 'Could not update Supabase.');
+                                  }
                                 }}
                                 className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-[15px] text-xs font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 transition-colors cursor-pointer border border-emerald-300 dark:border-emerald-800"
                               >
@@ -1982,9 +1998,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
                                 <div className="inline-flex items-center gap-1.5">
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      approvePayment(sub.id, sub.userPhone);
-                                      success('Approved', `Activated ${sub.userPhone}`);
+                                    onClick={async () => {
+                                      try {
+                                        await approvePayment(sub.id, sub.userPhone);
+                                        success('Approved', `Activated ${sub.userPhone}`);
+                                      } catch (err) {
+                                        error('Approve Failed', err instanceof Error ? err.message : 'Could not update Supabase.');
+                                      }
                                     }}
                                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[15px] text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-xs transition-all cursor-pointer"
                                     title="Approve and activate"
@@ -1993,9 +2013,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      rejectPayment(sub.id, sub.userPhone);
-                                      info('Rejected', `Marked ${sub.userPhone} as rejected`);
+                                    onClick={async () => {
+                                      try {
+                                        await rejectPayment(sub.id, sub.userPhone);
+                                        info('Rejected', `Marked ${sub.userPhone} as rejected`);
+                                      } catch (err) {
+                                        error('Reject Failed', err instanceof Error ? err.message : 'Could not update Supabase.');
+                                      }
                                     }}
                                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[15px] text-xs font-medium text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-all cursor-pointer border border-rose-300 dark:border-rose-900"
                                     title="Reject registration"
@@ -2021,9 +2045,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
                               {sub.status === 'rejected' && (
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    approvePayment(sub.id, sub.userPhone);
-                                    success('Approved', `Activated ${sub.userPhone}`);
+                                  onClick={async () => {
+                                    try {
+                                      await approvePayment(sub.id, sub.userPhone);
+                                      success('Approved', `Activated ${sub.userPhone}`);
+                                    } catch (err) {
+                                      error('Approve Failed', err instanceof Error ? err.message : 'Could not update Supabase.');
+                                    }
                                   }}
                                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[15px] text-xs font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 transition-colors cursor-pointer border border-emerald-300 dark:border-emerald-800"
                                 >
@@ -2330,10 +2358,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
                 {previewSubmission.status !== 'rejected' && (
                   <button
                     type="button"
-                    onClick={() => {
-                      rejectPayment(previewSubmission.id, previewSubmission.userPhone);
-                      info('Rejected', 'Marked transaction as rejected');
-                      setPreviewSubmission(null);
+                    onClick={async () => {
+                      try {
+                        await rejectPayment(previewSubmission.id, previewSubmission.userPhone);
+                        info('Rejected', 'Marked transaction as rejected');
+                        setPreviewSubmission(null);
+                      } catch (err) {
+                        error('Reject Failed', err instanceof Error ? err.message : 'Could not update Supabase.');
+                      }
                     }}
                     className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-[15px] text-xs font-medium text-rose-700 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-900 transition-colors cursor-pointer h-8"
                   >
@@ -2344,10 +2376,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ onExitAd
                 {previewSubmission.status !== 'approved' && (
                   <button
                     type="button"
-                    onClick={() => {
-                      approvePayment(previewSubmission.id, previewSubmission.userPhone);
-                      success('Approved', `Activated for ${previewSubmission.userName}`);
-                      setPreviewSubmission(null);
+                    onClick={async () => {
+                      try {
+                        await approvePayment(previewSubmission.id, previewSubmission.userPhone);
+                        success('Approved', `Activated for ${previewSubmission.userName}`);
+                        setPreviewSubmission(null);
+                      } catch (err) {
+                        error('Approve Failed', err instanceof Error ? err.message : 'Could not update Supabase.');
+                      }
                     }}
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-[15px] text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-xs transition-all cursor-pointer h-8"
                   >

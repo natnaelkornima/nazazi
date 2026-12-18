@@ -16,10 +16,25 @@
       "static/chunks/main-app.js",
       "static/chunks/app/page.js"
     ],
-    "/api/admin/registrations/route": [
+    "/api/registrations/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/api/admin/registrations/route.js"
+      "static/chunks/app/api/registrations/route.js"
+    ],
+    "/api/verify-payment/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/verify-payment/route.js"
+    ],
+    "/api/verify-status/[requestId]/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/verify-status/[requestId]/route.js"
+    ],
+    "/api/admin/status/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/admin/status/route.js"
     ]
   }
 }

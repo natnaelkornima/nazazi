@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { uploadPaymentImageToCloudinary } from '@/lib/cloudinaryServer';
-import { saveRegistrationToSupabase, getRegistrationByPhone, updateRegistrationPlan } from '@/lib/supabaseServer';
+import {
+  saveRegistrationToSupabase,
+  getRegistrationByPhone,
+  updateRegistrationPlan,
+  updateRegistrationStatus,
+} from '@/lib/supabaseServer';
 import { validateFullName, validateStrict09Phone } from '@/lib/validation';
 import { normalizePlanAndAmount } from '@/lib/planUtils';
 import { isRegistrationClosed } from '@/lib/deadlineConfig';
@@ -278,29 +283,6 @@ export async function POST(req: NextRequest) {
               verificationError = amountValidation.errorAm || amountValidation.error || 'Invalid payment amount';
             }
           }
-        } else if (
-          parsed.isSms &&
-          parsed.isOfficialReceiverMatched &&
-          parsed.extractedAmount &&
-          [200, 600, 1000].includes(Math.round(parsed.extractedAmount))
-        ) {
-          // 🛡️ SMS Authentic Verification Fallback
-          const amountValidation = validateSubscriptionAmount(parsed.extractedAmount, amount);
-          if (amountValidation.isValidTier && amountValidation.isCovered) {
-            isAutoApproved = true;
-            verifiedBank = autoBank || 'cbe';
-            transactionId = cleanRef;
-            verifiedDetails = {
-              bank: verifiedBank,
-              amount: amountValidation.matchedAmount,
-              senderName: parsed.extractedSenderName || name.trim(),
-              receiverName:
-                parsed.extractedReceiverName ||
-                (verifiedBank === 'cbe' ? OFFICIAL_NAZAZI_ACCOUNTS.cbe.holder : OFFICIAL_NAZAZI_ACCOUNTS.telebirr.holder),
-              timestamp: new Date().toISOString(),
-              verificationMethod: 'sms_verified',
-            };
-          }
         } else if (verification.errorMessage) {
           verificationError = verification.errorMessage;
         }
@@ -309,13 +291,62 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 6. Store in Supabase / State (auto-approved if verified by Verify.et!)
-    if (existingRegistration?.id) {
-      await updateRegistrationPlan(
+    // 6. Store directly in Supabase (never fake local-only success)
+    if (existingRegistration?.id && confirmPlanChange) {
+      const planRes = await updateRegistrationPlan(
         existingRegistration.id,
         planName,
         isNaN(amount) ? 200 : amount,
         cleanPhone
+      );
+      if (!planRes.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            verified: false,
+            savedToSupabase: false,
+            error: planRes.error || 'Failed to update registration plan in Supabase.',
+          },
+          { status: 503 }
+        );
+      }
+      if (isAutoApproved) {
+        const statusRes = await updateRegistrationStatus(existingRegistration.id, 'approved', cleanPhone);
+        if (!statusRes.success) {
+          return NextResponse.json(
+            {
+              success: false,
+              verified: false,
+              savedToSupabase: false,
+              error: statusRes.error || 'Failed to approve registration in Supabase.',
+            },
+            { status: 503 }
+          );
+        }
+      }
+      return NextResponse.json(
+        {
+          success: true,
+          verified: isAutoApproved,
+          status: isAutoApproved ? 'approved' : (existingRegistration.status || 'pending'),
+          message: isAutoApproved
+            ? 'ክፍያዎ በ Verify.ET በራስ-ሰር ተረጋግጧል! እቅድዎ ወዲያውኑ ተቀይሯል።'
+            : 'Registration plan updated in Supabase database successfully.',
+          savedToSupabase: true,
+          uploadedToCloudinary,
+          cloudinaryError: uploadError || null,
+          verificationError: verificationError || null,
+          verificationDetails: verifiedDetails,
+          cloudName: cloudNameResult || null,
+          dbError: null,
+          registration: {
+            ...existingRegistration,
+            plan_name: planName,
+            amount: isNaN(amount) ? 200 : amount,
+            status: isAutoApproved ? 'approved' : existingRegistration.status,
+          },
+        },
+        { status: 200 }
       );
     }
 
@@ -333,6 +364,18 @@ export async function POST(req: NextRequest) {
       verify_request_id: verifiedRequestId,
     });
 
+    if (!savedToSupabase || !record) {
+      return NextResponse.json(
+        {
+          success: false,
+          verified: false,
+          savedToSupabase: false,
+          error: dbError || 'Failed to save registration to Supabase database.',
+        },
+        { status: 503 }
+      );
+    }
+
     return NextResponse.json(
       {
         success: true,
@@ -340,16 +383,14 @@ export async function POST(req: NextRequest) {
         status: isAutoApproved ? 'approved' : 'pending',
         message: isAutoApproved
           ? 'ክፍያዎ በ Verify.ET በራስ-ሰር ተረጋግጧል! የአገልግሎት ምዝገባዎ ወዲያውኑ ገቢር ሆኗል (Auto-approved via Verify.ET).'
-          : savedToSupabase
-          ? 'Registration stored in Supabase database successfully.'
-          : 'Registration processed locally.',
-        savedToSupabase,
+          : 'Registration stored in Supabase database successfully.',
+        savedToSupabase: true,
         uploadedToCloudinary,
         cloudinaryError: uploadError || null,
         verificationError: verificationError || null,
         verificationDetails: verifiedDetails,
         cloudName: cloudNameResult || null,
-        dbError: dbError || null,
+        dbError: null,
         registration: record,
       },
       { status: 201 }

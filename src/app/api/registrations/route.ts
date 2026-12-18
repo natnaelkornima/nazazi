@@ -3,6 +3,13 @@ import { getRegistrationByPhone } from '@/lib/supabaseServer';
 import { canonicalPhone } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+const NO_CACHE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
+};
 
 /**
  * Public User Lookup Endpoint:
@@ -20,7 +27,7 @@ export async function GET(req: NextRequest) {
           success: false,
           error: 'Phone number parameter is required for registration status verification.',
         },
-        { status: 400 }
+        { status: 400, headers: NO_CACHE_HEADERS }
       );
     }
 
@@ -33,11 +40,11 @@ export async function GET(req: NextRequest) {
           success: false,
           error: 'Invalid phone number format provided.',
         },
-        { status: 400 }
+        { status: 400, headers: NO_CACHE_HEADERS }
       );
     }
 
-    // Look up phone registration with canonical and fuzzy suffix matching
+    // Look up phone registration directly from Supabase
     const record = await getRegistrationByPhone(trimmed);
 
     if (!record) {
@@ -46,26 +53,29 @@ export async function GET(req: NextRequest) {
           success: false,
           error: 'No registration found for the specified phone number.',
         },
-        { status: 404 }
+        { status: 404, headers: NO_CACHE_HEADERS }
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      registration: {
-        id: record.id,
-        name: record.name,
-        phone_number: record.phone_number,
-        payment_image_url: record.payment_image_url,
-        plan_name: record.plan_name,
-        amount: record.amount,
-        status: record.status || 'pending',
-        created_at: record.created_at,
-        reviewed_at: record.reviewed_at,
+    return NextResponse.json(
+      {
+        success: true,
+        registration: {
+          id: record.id,
+          name: record.name,
+          phone_number: record.phone_number,
+          payment_image_url: record.payment_image_url,
+          plan_name: record.plan_name,
+          amount: record.amount,
+          status: record.status || 'pending',
+          created_at: record.created_at,
+          reviewed_at: record.reviewed_at,
+        },
       },
-    });
+      { headers: NO_CACHE_HEADERS }
+    );
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : 'Error checking registration status';
-    return NextResponse.json({ success: false, error: errorMsg }, { status: 500 });
+    return NextResponse.json({ success: false, error: errorMsg }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }

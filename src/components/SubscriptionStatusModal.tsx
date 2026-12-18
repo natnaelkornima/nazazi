@@ -86,60 +86,15 @@ export const SubscriptionStatusModal: React.FC<SubscriptionStatusModalProps> = (
       setIsSearching(true);
 
       try {
-        // 1. Optimistic fast lookup from context state
-        const localMatch = getSubmissionByPhoneRef.current(trimmed);
-        if (localMatch) {
-          setActiveSubmission(localMatch);
-          setIsManualSearchOpen(false);
-        }
-
-        // 2. Fetch fresh real-time status from server
+        // Fetch live status directly from Supabase (single source of truth across all devices)
         const result = await checkStatusLiveRef.current(trimmed);
+        setActiveSubmission(result || null);
         if (result) {
-          setActiveSubmission(result);
           setIsManualSearchOpen(false);
-        } else if (localMatch) {
-          setActiveSubmission(localMatch);
-          setIsManualSearchOpen(false);
-        } else {
-          // 3. Check localStorage directly as fallback
-          let foundInStorage: PaymentSubmission | null = null;
-          if (typeof window !== 'undefined') {
-            try {
-              const saved = localStorage.getItem('nazazi_payment_submissions');
-              if (saved) {
-                const list = JSON.parse(saved);
-                if (Array.isArray(list)) {
-                  foundInStorage =
-                    list.find((s: PaymentSubmission) => {
-                      const cleanA = s.userPhone?.replace(/\D/g, '') || '';
-                      const cleanB = trimmed.replace(/\D/g, '') || '';
-                      return (
-                        cleanA === cleanB ||
-                        (cleanA.length >= 8 && cleanB.length >= 8 && cleanA.slice(-8) === cleanB.slice(-8))
-                      );
-                    }) || null;
-                }
-              }
-            } catch {
-              // ignore
-            }
-          }
-
-          if (foundInStorage) {
-            setActiveSubmission(foundInStorage);
-            setIsManualSearchOpen(false);
-          } else {
-            setActiveSubmission(null);
-          }
         }
       } catch (lookupErr) {
         console.warn('Status lookup notice:', lookupErr);
-        const fallback = getSubmissionByPhoneRef.current(trimmed) || null;
-        setActiveSubmission(fallback);
-        if (fallback) {
-          setIsManualSearchOpen(false);
-        }
+        setActiveSubmission(null);
       } finally {
         setIsSearching(false);
         setHasSearched(true);

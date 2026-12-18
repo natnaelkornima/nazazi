@@ -54,11 +54,11 @@ interface PaymentContextType {
     submission?: PaymentSubmission;
     message?: string;
     error?: string;
-    details?: any;
+    details?: unknown;
     alreadyExists?: boolean;
     currentPlan?: string;
     currentStatus?: string;
-    existingRegistration?: any;
+    existingRegistration?: unknown;
   }>;
   approvePayment: (id: string, phone?: string) => Promise<void>;
   rejectPayment: (id: string, phone?: string) => Promise<void>;
@@ -71,90 +71,26 @@ interface PaymentContextType {
 
 const PaymentContext = createContext<PaymentContextType | undefined>(undefined);
 
-// Helper to attach authorization token for admin routes
+function getAdminToken(): string {
+  if (typeof window === 'undefined') return '';
+  return (
+    sessionStorage.getItem('nazazi_admin_token') ||
+    localStorage.getItem('nazazi_admin_token') ||
+    ''
+  );
+}
+
 function getAdminAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
-  if (typeof window !== 'undefined') {
-    const token =
-      sessionStorage.getItem('nazazi_admin_token') ||
-      localStorage.getItem('nazazi_admin_token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-      headers['x-admin-token'] = token;
-    }
+  const token = getAdminToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+    headers['x-admin-token'] = token;
   }
   return headers;
 }
-
-const getLocalTombstones = (): Set<string> => {
-  if (typeof window === 'undefined') return new Set();
-  try {
-    const raw = localStorage.getItem('nazazi_deleted_tombstones');
-    if (raw) {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) return new Set(arr);
-    }
-  } catch {}
-  return new Set();
-};
-
-const addLocalTombstone = (id: string, phone?: string) => {
-  if (typeof window === 'undefined') return;
-  try {
-    const tombstones = getLocalTombstones();
-    if (id) {
-      tombstones.add(id);
-    } else if (phone) {
-      const clean = phone.replace(/\D/g, '');
-      tombstones.add(phone);
-      if (clean) tombstones.add(clean);
-      const last8 = clean.slice(-8);
-      if (last8 && last8.length >= 7) {
-        tombstones.add(last8);
-        tombstones.add(`09${last8}`);
-        tombstones.add(`07${last8}`);
-      }
-    }
-    localStorage.setItem('nazazi_deleted_tombstones', JSON.stringify(Array.from(tombstones)));
-  } catch {}
-};
-
-const removeLocalTombstone = (phone?: string) => {
-  if (typeof window === 'undefined' || !phone) return;
-  try {
-    const tombstones = getLocalTombstones();
-    const clean = phone.replace(/\D/g, '');
-    tombstones.delete(phone);
-    if (clean) tombstones.delete(clean);
-    const last8 = clean.slice(-8);
-    if (last8 && last8.length >= 7) {
-      tombstones.delete(last8);
-      tombstones.delete(`09${last8}`);
-      tombstones.delete(`07${last8}`);
-    }
-    localStorage.setItem('nazazi_deleted_tombstones', JSON.stringify(Array.from(tombstones)));
-  } catch {}
-};
-
-const isLocallyTombstoned = (id?: string, phone?: string, tombstones?: Set<string>): boolean => {
-  const ts = tombstones || getLocalTombstones();
-  if (id && ts.has(id)) return true;
-  // If record has an explicit ID that is not tombstoned, preserve it
-  if (id) return false;
-
-  if (phone) {
-    if (ts.has(phone)) return true;
-    const clean = phone.replace(/\D/g, '');
-    if (clean && ts.has(clean)) return true;
-    const last8 = clean.slice(-8);
-    if (last8 && last8.length >= 7) {
-      if (ts.has(last8) || ts.has(`09${last8}`) || ts.has(`07${last8}`)) return true;
-    }
-  }
-  return false;
-};
 
 export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [submissions, setSubmissions] = useState<PaymentSubmission[]>([]);
@@ -167,17 +103,15 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     dbError: null,
   });
 
+  // Remove any legacy browser-cached registrations/tombstones so every device matches Supabase.
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('nazazi_payment_submissions');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setSubmissions(parsed);
-        }
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem('nazazi_payment_submissions');
+        localStorage.removeItem('nazazi_deleted_tombstones');
+      } catch {
+        // ignore storage errors
       }
-    } catch {
-      // ignore
     }
   }, []);
 
@@ -196,6 +130,15 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     created_at?: string;
     submittedAt?: string;
     reviewed_at?: string | null;
+    transaction_id?: string;
+    transactionId?: string;
+    reference?: string;
+    verification_method?: string;
+    verificationMethod?: string;
+    bank?: string;
+    verified_at?: string | null;
+    verify_request_id?: string | null;
+    verifyRequestId?: string | null;
   }): PaymentSubmission => {
     const rawStatus = String(record.status || 'pending').toLowerCase().trim();
     const status: PaymentStatus =
@@ -224,21 +167,21 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const { planName: plan, amount } = normalizePlanAndAmount(rawPlan, rawAmount);
     const submittedAt = record.created_at || record.submittedAt || new Date().toISOString();
 
-    const recAny = record as any;
     const transactionId =
-      recAny.transaction_id ||
-      recAny.transactionId ||
-      recAny.reference ||
+      record.transaction_id ||
+      record.transactionId ||
+      record.reference ||
       `TXN-${String(record.id).replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase() || 'SUB'}`;
 
+    const rawMethod = record.verification_method || record.verificationMethod;
     const verificationMethod: 'verify_et' | 'manual' =
-      recAny.verification_method ||
-      recAny.verificationMethod ||
-      (status === 'approved' && (recAny.transaction_id || recAny.transactionId) ? 'verify_et' : 'manual');
+      rawMethod === 'verify_et' || (status === 'approved' && Boolean(record.transaction_id || record.transactionId))
+        ? 'verify_et'
+        : 'manual';
 
     return {
       id: String(record.id),
-      userId: `usr_${String(record.id).replace(/\D/g, '').slice(-6) || Math.random().toString(36).substring(2, 7)}`,
+      userId: `usr_${String(record.id).replace(/\D/g, '').slice(-6) || 'member'}`,
       userName: name,
       userEmail: `${phone.replace(/\D/g, '') || 'user'}@subscriber.nazazi.io`,
       userPhone: phone,
@@ -252,112 +195,49 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       submittedAt,
       reviewedAt: record.reviewed_at || undefined,
       verificationMethod,
-      bank: recAny.bank || undefined,
-      verifiedAt: recAny.verified_at || (status === 'approved' ? record.reviewed_at || undefined : undefined),
-      verifyRequestId: recAny.verify_request_id || recAny.verifyRequestId || undefined,
+      bank: record.bank || undefined,
+      verifiedAt: record.verified_at || (status === 'approved' ? record.reviewed_at || undefined : undefined),
+      verifyRequestId: record.verify_request_id || record.verifyRequestId || undefined,
     };
   };
 
+  /**
+   * Fetches the authoritative list directly from Supabase via /api/admin/registrations.
+   * Never merges or resurrects browser-cached records.
+   */
   const fetchRegistrations = useCallback(async (silent = false) => {
+    const token = getAdminToken();
+    if (!token) {
+      setSubmissions([]);
+      return;
+    }
+
     if (!silent) {
       setIsLoading(true);
     }
     try {
-      const headers = getAdminAuthHeaders();
       const res = await fetch('/api/admin/registrations', {
-        headers,
+        headers: getAdminAuthHeaders(),
         cache: 'no-store',
       });
+
+      if (res.status === 401 || res.status === 403) {
+        setSubmissions([]);
+        return;
+      }
 
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.registrations)) {
-          const mapped = data.registrations.map(mapRecordToSubmission);
-
-          // Deduplicate by ID only so identical responses aren't duplicated,
-          // while preserving all distinct registration records from Supabase.
           const seenIds = new Set<string>();
-          const localTombstones = getLocalTombstones();
           const cleanList: PaymentSubmission[] = [];
-
-          for (const item of mapped) {
-            if (isLocallyTombstoned(item.id, item.userPhone, localTombstones)) continue;
-            if (item.id) {
-              if (seenIds.has(item.id)) continue;
-              seenIds.add(item.id);
-            }
+          for (const raw of data.registrations) {
+            const item = mapRecordToSubmission(raw);
+            if (item.id && seenIds.has(item.id)) continue;
+            if (item.id) seenIds.add(item.id);
             cleanList.push(item);
           }
-
-          setSubmissions((prev) => {
-            const merged = cleanList.map((item) => {
-              const prevItem = prev.find(
-                (p) => p.id === item.id || (!p.id && item.userPhone && p.userPhone === item.userPhone)
-              );
-
-              let effectivePlanName = item.planName;
-              let effectiveAmount = item.amount;
-              // If local device has an explicit plan > 200 and server returned 200, preserve local
-              if (prevItem && prevItem.amount > 200 && item.amount === 200) {
-                effectivePlanName = prevItem.planName;
-                effectiveAmount = prevItem.amount;
-              }
-
-              // Server status from database/backend overrides map is the authoritative truth for all devices
-              let effectiveStatus = item.status;
-              let effectiveReviewedAt = item.reviewedAt;
-
-              // If local device has an approved/rejected status for an item that the server returned as pending, prioritize local and queue sync
-              if (prevItem && (prevItem.status === 'approved' || prevItem.status === 'rejected') && item.status === 'pending') {
-                effectiveStatus = prevItem.status;
-                effectiveReviewedAt = prevItem.reviewedAt || item.reviewedAt;
-              }
-
-              return {
-                ...item,
-                planName: effectivePlanName,
-                amount: effectiveAmount,
-                status: effectiveStatus,
-                reviewedAt: effectiveReviewedAt,
-              };
-            });
-
-            // If local device has approved/rejected submissions or customized plans, perform a fast bulk sync to cloud
-            const localStatusesToSync = prev
-              .filter((p) => p.status === 'approved' || p.status === 'rejected' || p.amount > 200)
-              .map((p) => ({
-                id: p.id,
-                phone: p.userPhone,
-                status: p.status,
-                planName: p.planName,
-                amount: p.amount,
-                reviewedAt: p.reviewedAt,
-              }));
-
-            if (localStatusesToSync.length > 0) {
-              const headers = getAdminAuthHeaders();
-              fetch('/api/admin/sync', {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({ records: localStatusesToSync }),
-              }).catch(() => {});
-            }
-
-            // Also preserve any recently added local submissions not yet present in server response
-            const existingIds = new Set(cleanList.map((c) => c.id).filter(Boolean));
-
-            const additionalLocal = prev.filter((p) => {
-              if (isLocallyTombstoned(p.id, p.userPhone, localTombstones)) return false;
-              return p.id && !existingIds.has(p.id);
-            });
-
-            const finalList = [...additionalLocal, ...merged];
-
-            if (typeof window !== 'undefined') {
-              localStorage.setItem('nazazi_payment_submissions', JSON.stringify(finalList));
-            }
-            return finalList;
-          });
+          setSubmissions(cleanList);
         }
         if (data.connection) {
           setConnectionInfo(data.connection);
@@ -372,20 +252,22 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, []);
 
-  // Automatic real-time background sync every 3 seconds across all devices
+  // Poll Supabase every 3 seconds when authenticated as admin so all devices stay in sync
   useEffect(() => {
-    // Initial fetch
-    fetchRegistrations(false);
+    if (getAdminToken()) {
+      fetchRegistrations(false);
+    }
 
-    // Fast 3-second background polling
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
+      if (!getAdminToken()) return;
       fetchRegistrations(true);
     }, 3000);
 
-    // Instant sync when tab gains focus or screen turns on
     const handleFocus = () => {
-      fetchRegistrations(true);
+      if (getAdminToken()) {
+        fetchRegistrations(true);
+      }
     };
 
     if (typeof window !== 'undefined') {
@@ -420,121 +302,65 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     verifyRequestId?: string;
     confirmPlanChange?: boolean;
   }): Promise<PaymentSubmission> => {
-    // If an authentic server record ID is already provided, use it directly
     if (data.id) {
-      const realSubmission: PaymentSubmission = {
-        id: String(data.id),
-        userId: data.userId || `usr_${String(data.id).replace(/\D/g, '').slice(-6) || Math.random().toString(36).substring(2, 7)}`,
+      return mapRecordToSubmission({
+        id: data.id,
         userName: data.userName,
-        userEmail: data.userEmail || `${data.userPhone.replace(/\D/g, '')}@subscriber.nazazi.io`,
         userPhone: data.userPhone,
         planName: data.planName,
         amount: data.amount,
-        currency: 'ETB',
-        payerName: data.payerName || data.userName,
-        transactionId: data.transactionId || `TXN-${String(data.id).replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase() || 'SUB'}`,
-        screenshotUrl: data.screenshotUrl || '',
-        status: data.status || 'pending',
-        submittedAt: new Date().toISOString(),
-        reviewedAt: data.status === 'approved' ? (data.verifiedAt || new Date().toISOString()) : undefined,
-        verificationMethod: data.verificationMethod || (data.status === 'approved' ? 'verify_et' : 'manual'),
+        screenshotUrl: data.screenshotUrl,
+        transactionId: data.transactionId,
+        status: data.status,
+        verificationMethod: data.verificationMethod,
         bank: data.bank,
-        verifiedAt: data.verifiedAt || (data.status === 'approved' ? new Date().toISOString() : undefined),
-        verifyRequestId: data.verifyRequestId,
+        verified_at: data.verifiedAt,
+        verify_request_id: data.verifyRequestId,
+      });
+    }
+
+    const response = await fetch('/api/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: data.userName,
+        phone_number: data.userPhone,
+        payment_image: data.screenshotUrl || '',
+        plan_name: data.planName,
+        amount: data.amount,
+        transaction_id: data.transactionId,
+        bank: data.bank,
+        confirmPlanChange: Boolean(data.confirmPlanChange),
+      }),
+    });
+
+    const resData = await response.json().catch(() => ({}));
+
+    if (response.status === 409) {
+      const err = new Error(resData.error || 'Phone number already registered') as Error & {
+        alreadyExists?: boolean;
+        currentPlan?: string;
+        currentStatus?: string;
+        existingRegistration?: unknown;
       };
-
-      setSubmissions((prev) => {
-        const cleanPhone = data.userPhone.replace(/\D/g, '');
-        const filtered = prev.filter(
-          (s) => s.id !== data.id && (!cleanPhone || s.userPhone.replace(/\D/g, '') !== cleanPhone)
-        );
-        const updated = [realSubmission, ...filtered];
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('nazazi_payment_submissions', JSON.stringify(updated));
-        }
-        return updated;
-      });
-
-      return realSubmission;
+      err.alreadyExists = true;
+      err.currentPlan = resData.currentPlan;
+      err.currentStatus = resData.currentStatus;
+      err.existingRegistration = resData.existingRegistration;
+      throw err;
     }
 
-    // Direct submit to /api/register
-    try {
-      removeLocalTombstone(data.userPhone);
-      const response = await fetch('/api/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: data.userName,
-          phone_number: data.userPhone,
-          payment_image: data.screenshotUrl || '',
-          plan_name: data.planName,
-          amount: data.amount,
-          transaction_id: data.transactionId,
-          bank: data.bank,
-          confirmPlanChange: Boolean(data.confirmPlanChange),
-        }),
-      });
-
-      if (response.status === 409) {
-        const conflictData = await response.json().catch(() => ({}));
-        const err: any = new Error(conflictData.error || 'Phone number already registered');
-        err.alreadyExists = true;
-        err.currentPlan = conflictData.currentPlan;
-        err.currentStatus = conflictData.currentStatus;
-        err.existingRegistration = conflictData.existingRegistration;
-        throw err;
-      }
-
-      if (response.ok) {
-        const resData = await response.json();
-        if (resData.success && resData.registration) {
-          const finalSubmission = mapRecordToSubmission(resData.registration);
-          setSubmissions((prev) => {
-            const cleanPhone = data.userPhone.replace(/\D/g, '');
-            const filtered = prev.filter(
-              (s) => s.id !== finalSubmission.id && (!cleanPhone || s.userPhone.replace(/\D/g, '') !== cleanPhone)
-            );
-            const updated = [finalSubmission, ...filtered];
-            if (typeof window !== 'undefined') {
-              localStorage.setItem('nazazi_payment_submissions', JSON.stringify(updated));
-            }
-            return updated;
-          });
-          return finalSubmission;
-        }
-      }
-    } catch (apiErr) {
-      console.warn('API registration submission notice:', apiErr);
+    if (!response.ok || !resData.success || !resData.registration) {
+      throw new Error(resData.error || 'Failed to save registration to Supabase.');
     }
 
-    // Fallback local submission
-    const fallbackId = `reg_${Date.now().toString(36)}`;
-    const fallbackSubmission: PaymentSubmission = {
-      id: fallbackId,
-      userId: `usr_${Date.now().toString(36)}`,
-      userName: data.userName,
-      userEmail: `${data.userPhone.replace(/\D/g, '')}@subscriber.nazazi.io`,
-      userPhone: data.userPhone,
-      planName: data.planName,
-      amount: data.amount,
-      currency: 'ETB',
-      payerName: data.payerName || data.userName,
-      transactionId: data.transactionId || `TXN-${Date.now().toString().slice(-6)}`,
-      screenshotUrl: data.screenshotUrl || '',
-      status: data.status || 'pending',
-      submittedAt: new Date().toISOString(),
-      reviewedAt: data.status === 'approved' ? (data.verifiedAt || new Date().toISOString()) : undefined,
-      verificationMethod: data.verificationMethod || (data.status === 'approved' ? 'verify_et' : 'manual'),
-      bank: data.bank,
-      verifiedAt: data.verifiedAt,
-      verifyRequestId: data.verifyRequestId,
-    };
-
-    setSubmissions((prev) => [fallbackSubmission, ...prev.filter((s) => s.id !== fallbackId)]);
-    return fallbackSubmission;
+    const finalSubmission = mapRecordToSubmission(resData.registration);
+    if (getAdminToken()) {
+      setSubmissions((prev) => [finalSubmission, ...prev.filter((s) => s.id !== finalSubmission.id)]);
+    }
+    return finalSubmission;
   };
 
   /**
@@ -551,7 +377,6 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     suffix?: string;
     confirmPlanChange?: boolean;
   }) => {
-    removeLocalTombstone(data.phone);
     try {
       const response = await fetch('/api/verify-payment', {
         method: 'POST',
@@ -563,7 +388,6 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       const resJson = await response.json().catch(() => ({}));
 
-      // Check for duplicate / already exists
       if (resJson.alreadyExists || response.status === 409) {
         return {
           success: false,
@@ -579,17 +403,9 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       if (response.ok && resJson.success && resJson.registration) {
         const finalSubmission = mapRecordToSubmission(resJson.registration);
-        setSubmissions((prev) => {
-          const cleanPhone = data.phone.replace(/\D/g, '');
-          const filtered = prev.filter(
-            (s) => s.id !== finalSubmission.id && (!cleanPhone || s.userPhone.replace(/\D/g, '') !== cleanPhone)
-          );
-          const updated = [finalSubmission, ...filtered];
-          if (typeof window !== 'undefined') {
-            localStorage.setItem('nazazi_payment_submissions', JSON.stringify(updated));
-          }
-          return updated;
-        });
+        if (getAdminToken()) {
+          setSubmissions((prev) => [finalSubmission, ...prev.filter((s) => s.id !== finalSubmission.id)]);
+        }
 
         return {
           success: true,
@@ -605,7 +421,7 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
         success: false,
         verified: false,
         status: resJson.status || 'failed',
-        error: resJson.error || 'Verification failed. Please check transaction reference.',
+        error: resJson.error || 'Verification failed. Please check your transaction reference.',
       };
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : 'Network error during verification';
@@ -619,205 +435,129 @@ export const PaymentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const approvePayment = async (id: string, phone?: string) => {
-    // 1. Determine target phone before asynchronous React state updates
     const existing = submissions.find((s) => s.id === id);
     const targetPhone = phone || existing?.userPhone || '';
 
-    setSubmissions((prev) => {
-      const updated = prev.map((sub) => {
-        if (sub.id === id || (!id && targetPhone && phoneMatches(sub.userPhone, targetPhone))) {
-          return { ...sub, status: 'approved' as const, reviewedAt: new Date().toISOString() };
-        }
-        return sub;
-      });
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('nazazi_payment_submissions', JSON.stringify(updated));
-      }
-      return updated;
+    const res = await fetch('/api/admin/registrations', {
+      method: 'PATCH',
+      headers: getAdminAuthHeaders(),
+      body: JSON.stringify({ id, phone: targetPhone, status: 'approved' }),
     });
-
-    try {
-      const headers = getAdminAuthHeaders();
-      await fetch('/api/admin/registrations', {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ id, phone: targetPhone, status: 'approved' }),
-      });
-      fetchRegistrations(true);
-    } catch (err) {
-      console.warn('Status update notice:', err);
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to approve registration.');
     }
+    await fetchRegistrations(true);
   };
 
   const rejectPayment = async (id: string, phone?: string) => {
-    // 1. Determine target phone before asynchronous React state updates
     const existing = submissions.find((s) => s.id === id);
     const targetPhone = phone || existing?.userPhone || '';
 
-    setSubmissions((prev) => {
-      const updated = prev.map((sub) => {
-        if (sub.id === id || (!id && targetPhone && phoneMatches(sub.userPhone, targetPhone))) {
-          return { ...sub, status: 'rejected' as const, reviewedAt: new Date().toISOString() };
-        }
-        return sub;
-      });
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('nazazi_payment_submissions', JSON.stringify(updated));
-      }
-      return updated;
+    const res = await fetch('/api/admin/registrations', {
+      method: 'PATCH',
+      headers: getAdminAuthHeaders(),
+      body: JSON.stringify({ id, phone: targetPhone, status: 'rejected' }),
     });
-
-    try {
-      const headers = getAdminAuthHeaders();
-      await fetch('/api/admin/registrations', {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ id, phone: targetPhone, status: 'rejected' }),
-      });
-      fetchRegistrations(true);
-    } catch (err) {
-      console.warn('Status update notice:', err);
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to reject registration.');
     }
+    await fetchRegistrations(true);
   };
 
   const updatePaymentPlan = async (id: string, planName: string, amount: number, phone?: string) => {
     const existing = submissions.find((s) => s.id === id);
     const targetPhone = phone || existing?.userPhone || '';
 
-    setSubmissions((prev) => {
-      const updated = prev.map((sub) => {
-        if (sub.id === id || (!id && targetPhone && phoneMatches(sub.userPhone, targetPhone))) {
-          return { ...sub, planName, amount };
-        }
-        return sub;
-      });
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('nazazi_payment_submissions', JSON.stringify(updated));
-      }
-      return updated;
+    const res = await fetch('/api/admin/registrations', {
+      method: 'PATCH',
+      headers: getAdminAuthHeaders(),
+      body: JSON.stringify({ id, phone: targetPhone, planName, amount }),
     });
-
-    try {
-      const headers = getAdminAuthHeaders();
-      await fetch('/api/admin/registrations', {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify({ id, phone: targetPhone, planName, amount }),
-      });
-      fetchRegistrations(true);
-    } catch (err) {
-      console.warn('Plan update notice:', err);
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to update plan.');
     }
+    await fetchRegistrations(true);
   };
 
   const deletePayment = async (id: string, phone?: string) => {
     const existing = submissions.find((s) => s.id === id);
     const targetPhone = phone || existing?.userPhone || '';
 
-    // Permanently record in local tombstone storage so it never resurfaces
-    addLocalTombstone(id, !id ? targetPhone : undefined);
+    const params = new URLSearchParams();
+    if (id) params.append('id', id);
+    if (!id && targetPhone) params.append('phone', targetPhone);
 
-    setSubmissions((prev) => {
-      const updated = prev.filter((sub) => {
-        if (sub.id === id) return false;
-        if (!id && targetPhone && phoneMatches(sub.userPhone, targetPhone)) return false;
-        return true;
-      });
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('nazazi_payment_submissions', JSON.stringify(updated));
-      }
-      return updated;
+    const res = await fetch(`/api/admin/registrations?${params.toString()}`, {
+      method: 'DELETE',
+      headers: getAdminAuthHeaders(),
     });
-
-    try {
-      const headers = getAdminAuthHeaders();
-      const params = new URLSearchParams();
-      if (id) params.append('id', id);
-      if (targetPhone) params.append('phone', targetPhone);
-      await fetch(`/api/admin/registrations?${params.toString()}`, {
-        method: 'DELETE',
-        headers,
-      });
-      fetchRegistrations(true);
-    } catch (err) {
-      console.warn('Delete registration notice:', err);
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to delete registration.');
     }
+    await fetchRegistrations(true);
   };
 
   const resetAllData = async () => {
+    const res = await fetch('/api/admin/registrations?action=reset', {
+      method: 'DELETE',
+      headers: getAdminAuthHeaders(),
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to reset database.');
+    }
     setSubmissions([]);
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('nazazi_payment_submissions');
-      localStorage.removeItem('nazazi_deleted_tombstones');
-    }
-
-    try {
-      const headers = getAdminAuthHeaders();
-      await fetch('/api/admin/registrations?action=reset', {
-        method: 'DELETE',
-        headers,
-      });
-      fetchRegistrations(true);
-    } catch (err) {
-      console.warn('Reset database notice:', err);
-    }
+    await fetchRegistrations(true);
   };
 
-  const getSubmissionByPhone = useCallback((phone: string): PaymentSubmission | undefined => {
-    if (!phone) return undefined;
-    return submissions.find((sub) => phoneMatches(sub.userPhone, phone));
-  }, [submissions]);
+  const getSubmissionByPhone = useCallback(
+    (phone: string): PaymentSubmission | undefined => {
+      if (!phone) return undefined;
+      return submissions.find((sub) => phoneMatches(sub.userPhone, phone));
+    },
+    [submissions]
+  );
 
   /**
-   * Live lookup directly against /api/registrations?phone=...
-   * Ensures production users instantly get their real status (approved, pending, rejected)
+   * Live lookup directly against Supabase via /api/registrations?phone=...
+   * Never falls back to browser localStorage so every device sees identical status.
    */
   const checkStatusLive = useCallback(async (phone: string): Promise<PaymentSubmission | null> => {
     const raw = (phone || '').trim();
     if (!raw) return null;
 
-    try {
-      const lookupPhone = canonicalPhone(raw) || raw;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4500);
+    const lookupPhone = canonicalPhone(raw) || raw;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
 
+    try {
       const res = await fetch(`/api/registrations?phone=${encodeURIComponent(lookupPhone)}`, {
         cache: 'no-store',
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
 
+      if (res.status === 404) {
+        return null;
+      }
+
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.registration) {
-          const freshSub = mapRecordToSubmission(data.registration);
-
-          // Synchronize locally so state stays updated
-          setSubmissions((prev) => {
-            const filtered = prev.filter(
-              (s) => s.id !== freshSub.id && !phoneMatches(s.userPhone, freshSub.userPhone)
-            );
-            const updated = [freshSub, ...filtered];
-            if (typeof window !== 'undefined') {
-              try {
-                localStorage.setItem('nazazi_payment_submissions', JSON.stringify(updated));
-              } catch {
-                // ignore
-              }
-            }
-            return updated;
-          });
-
-          return freshSub;
+          return mapRecordToSubmission(data.registration);
         }
       }
+      return null;
     } catch (err) {
+      clearTimeout(timeoutId);
       console.warn('Live status check network notice:', err);
+      return null;
     }
-
-    // Fallback to local memory / local storage
-    return submissions.find((sub) => phoneMatches(sub.userPhone, raw)) || null;
-  }, [submissions]);
+  }, []);
 
   return (
     <PaymentContext.Provider

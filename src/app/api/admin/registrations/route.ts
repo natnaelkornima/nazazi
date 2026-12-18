@@ -12,6 +12,13 @@ import { isCloudinaryConfigured } from '@/lib/cloudinaryServer';
 import { authorizeAdminRequest } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+const NO_CACHE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
+};
 
 export async function GET(req: NextRequest) {
   // 1. Authorize Admin Request
@@ -19,7 +26,7 @@ export async function GET(req: NextRequest) {
   if (!auth.authorized) {
     return NextResponse.json(
       { success: false, error: auth.error || 'Unauthorized admin access.' },
-      { status: 401 }
+      { status: 401, headers: NO_CACHE_HEADERS }
     );
   }
 
@@ -33,28 +40,31 @@ export async function GET(req: NextRequest) {
       .filter((r) => r.status === 'approved')
       .reduce((sum, r) => sum + (r.amount || 200), 0);
 
-    return NextResponse.json({
-      success: true,
-      registrations,
-      tombstones: getDeletedTombstonesList(),
-      stats: {
-        total: registrations.length,
-        pending: pendingCount,
-        approved: approvedCount,
-        rejected: rejectedCount,
-        totalRevenueETB,
+    return NextResponse.json(
+      {
+        success: true,
+        registrations,
+        tombstones: getDeletedTombstonesList(),
+        stats: {
+          total: registrations.length,
+          pending: pendingCount,
+          approved: approvedCount,
+          rejected: rejectedCount,
+          totalRevenueETB,
+        },
+        connection: {
+          isSupabaseConfigured: isSupabaseConfigured(),
+          isFromSupabase,
+          isCloudinaryConfigured: isCloudinaryConfigured(),
+          dbError: error || null,
+        },
       },
-      connection: {
-        isSupabaseConfigured: isSupabaseConfigured(),
-        isFromSupabase,
-        isCloudinaryConfigured: isCloudinaryConfigured(),
-        dbError: error || null,
-      },
-    });
+      { headers: NO_CACHE_HEADERS }
+    );
   } catch (err: unknown) {
     console.error('GET /api/admin/registrations error:', err);
     const errorMsg = err instanceof Error ? err.message : 'Failed to fetch admin registrations';
-    return NextResponse.json({ success: false, error: errorMsg }, { status: 500 });
+    return NextResponse.json({ success: false, error: errorMsg }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }
 
@@ -84,7 +94,13 @@ export async function PATCH(req: NextRequest) {
     if (planName || typeof amount === 'number') {
       const targetAmount = typeof amount === 'number' ? amount : 200;
       const targetPlan = planName || (targetAmount === 1000 ? '6 Months Access (1,000 Birr)' : targetAmount === 600 ? '3 Months Access (600 Birr)' : '1 Month Access (200 Birr)');
-      await updateRegistrationPlan(id || '', targetPlan, targetAmount, phoneToMatch);
+      const planResult = await updateRegistrationPlan(id || '', targetPlan, targetAmount, phoneToMatch);
+      if (!planResult.success) {
+        return NextResponse.json(
+          { success: false, error: planResult.error || 'Failed to update plan in Supabase.' },
+          { status: 503 }
+        );
+      }
     }
 
     // Handle Status update
@@ -97,7 +113,10 @@ export async function PATCH(req: NextRequest) {
       }
       const result = await updateRegistrationStatus(id, status, phoneToMatch);
       if (!result.success) {
-        console.warn('Supabase status update notice:', result.error);
+        return NextResponse.json(
+          { success: false, error: result.error || 'Failed to update status in Supabase.' },
+          { status: 503 }
+        );
       }
     }
 
@@ -146,9 +165,15 @@ export async function DELETE(req: NextRequest) {
 
     if (action === 'reset') {
       const resetResult = await resetAllRegistrations();
+      if (!resetResult.success) {
+        return NextResponse.json(
+          { success: false, error: resetResult.error || 'Failed to reset Supabase registrations.' },
+          { status: 503 }
+        );
+      }
       return NextResponse.json({
         success: true,
-        message: 'All registrations cleared successfully.',
+        message: 'All registrations cleared from Supabase successfully.',
         clearedCount: resetResult.count,
       });
     }

@@ -562,6 +562,27 @@ export function parseEthiopianPaymentSms(raw: string): ParsedPaymentInput {
     };
   }
 
+  // B2. Check for Telebirr receipt URL: e.g. https://transactioninfo.ethiotelecom.et/receipt/DET8FJGUJ4
+  const telebirrUrlRegex = /(?:https?:\/\/)?(?:www\.)?transactioninfo\.ethiotelecom\.et[\s\r\n]*\/+[\s\r\n]*(?:receipt[\s\r\n]*\/+[\s\r\n]*)?([A-Za-z0-9_\-]{8,32})/i;
+  const telebirrUrlMatch = original.match(telebirrUrlRegex);
+  if (telebirrUrlMatch && telebirrUrlMatch[1]) {
+    receiptNumber = telebirrUrlMatch[1].replace(/[.,;:\s።"'`]+$/, '').toUpperCase().trim();
+    reference = receiptNumber;
+    detectedBank = 'telebirr';
+    return {
+      reference,
+      receiptNumber,
+      detectedBank,
+      extractedAmount,
+      extractedSenderName,
+      extractedReceiverName,
+      extractedReceiverAccount,
+      isOfficialReceiverMatched,
+      isSms,
+      rawText: original,
+    };
+  }
+
   // C. Check for explicit keywords indicating the transaction ID in SMS
   // Matches:
   // "Transaction number: CI72984X12"

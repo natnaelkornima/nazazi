@@ -110,8 +110,7 @@ export const PaymentView: React.FC = () => {
       setLookedUpSubmission(found || null);
       setIsStatusModalOpen(true);
     } catch {
-      const foundLocal = getSubmissionByPhone(trimmed);
-      setLookedUpSubmission(foundLocal || null);
+      setLookedUpSubmission(null);
       setIsStatusModalOpen(true);
     } finally {
       setIsSearchingPhone(false);

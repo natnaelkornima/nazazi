@@ -1,0 +1,7 @@
+{
+  "/api/registrations/route": "app/api/registrations/route.js",
+  "/api/verify-payment/route": "app/api/verify-payment/route.js",
+  "/api/verify-status/[requestId]/route": "app/api/verify-status/[requestId]/route.js",
+  "/api/admin/status/route": "app/api/admin/status/route.js",
+  "/page": "app/page.js"
+}

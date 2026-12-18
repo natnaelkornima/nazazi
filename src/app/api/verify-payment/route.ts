@@ -7,7 +7,13 @@ import {
   validatePaymentReceiver,
   OFFICIAL_NAZAZI_ACCOUNTS,
 } from '@/lib/verifyEt';
-import { saveRegistrationToSupabase, getRegistrationByPhone, updateRegistrationPlan } from '@/lib/supabaseServer';
+import {
+  saveRegistrationToSupabase,
+  getRegistrationByPhone,
+  updateRegistrationPlan,
+  updateRegistrationStatus,
+  isSupabaseConfigured,
+} from '@/lib/supabaseServer';
 import { validateFullName, validateStrict09Phone } from '@/lib/validation';
 import { normalizePlanAndAmount } from '@/lib/planUtils';
 import { isRegistrationClosed } from '@/lib/deadlineConfig';
@@ -28,17 +34,35 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // 2. Ensure Supabase database is configured so registrations sync across all devices
+    if (!isSupabaseConfigured()) {
+      return NextResponse.json(
+        {
+          success: false,
+          verified: false,
+          status: 'failed',
+          error:
+            'Database is not configured on the server. Please set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in environment variables.',
+        },
+        { status: 503 }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
-    const rawReference = (body.reference || body.transactionId || body.transaction_id || body.receiptNumber || '').trim();
-    const rawBank = body.bank || 'auto';
-    const rawName = (body.name || body.userName || body.payerName || '').trim();
-    const rawPhone = (body.phone || body.phoneNumber || body.userPhone || body.phone_number || '').trim();
+    const rawReference = String(
+      body.reference || body.transactionId || body.transaction_id || body.receiptNumber || ''
+    ).trim();
+    const rawBank = String(body.bank || 'auto').trim();
+    const rawName = String(body.name || body.userName || body.payerName || '').trim();
+    const rawPhone = String(
+      body.phone || body.phoneNumber || body.userPhone || body.phone_number || ''
+    ).trim();
     const rawPlan = body.planName || body.plan_name || body.plan;
     const rawAmount = body.amount;
-    const screenshotUrl = body.screenshotUrl || body.payment_image_url || '';
-    const suffix = body.suffix || undefined;
+    const screenshotUrl = typeof body.screenshotUrl === 'string' ? body.screenshotUrl : typeof body.payment_image_url === 'string' ? body.payment_image_url : '';
+    const suffix = typeof body.suffix === 'string' ? body.suffix : undefined;
 
-    // 2. Parse SMS or Transaction Reference intelligently
+    // 3. Parse SMS or Transaction Reference intelligently
     const parsedInput = parseEthiopianPaymentSms(rawReference);
     const reference = parsedInput.reference;
     const detectedBank = parsedInput.detectedBank;
@@ -80,7 +104,7 @@ export async function POST(req: NextRequest) {
     const cleanPhone = phoneValidation.cleanPhone;
     const { planName: initialPlanName, amount: initialAmount } = normalizePlanAndAmount(rawPlan, rawAmount);
 
-    // 🔒 Prevent Double Activation: Check if this phone number already has a registered plan
+    // 4. Prevent duplicate registration directly against Supabase
     const confirmPlanChange = Boolean(body.confirmPlanChange || body.changePlan || body.isPlanChange);
     const existingRegistration = await getRegistrationByPhone(cleanPhone);
 
@@ -108,7 +132,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Verify with Verify.et directly (Ethiopian banking integration)
+    // 5. Ensure Verify.ET is configured explicitly (never fake success)
+    if (!isVerifyEtConfigured()) {
+      return NextResponse.json(
+        {
+          success: false,
+          verified: false,
+          status: 'failed',
+          error:
+            'Verify.ET API key is not configured on the server. Please set VERIFY_ET_API_KEY in environment variables.',
+        },
+        { status: 503 }
+      );
+    }
+
+    // 6. Verify with Verify.ET directly
     const expectedSettlement =
       bank === 'cbe' || detectedBank === 'cbe'
         ? OFFICIAL_NAZAZI_ACCOUNTS.cbe.accountNumber
@@ -118,18 +156,17 @@ export async function POST(req: NextRequest) {
 
     const verification = await verifyTransactionWithVerifyEt({
       reference,
-      bank: bank !== 'auto' ? bank : undefined,
+      bank: bank !== 'auto' ? (bank as 'cbe' | 'telebirr' | 'cbebirr' | 'dashen' | 'boa' | 'awash' | 'siinqee' | 'kaafiebirr' | 'mpesa') : undefined,
       suffix,
       phoneNumber: cleanPhone,
       settlementAccount: expectedSettlement,
-      waitMs: 4000,
+      waitMs: 6000,
     });
 
     const nowIso = new Date().toISOString();
 
     if (verification.verified && verification.status === 'success') {
-      // 🔒 1. STRICT RECEIVER & ACCOUNT HOLDER VALIDATION:
-      // Must be made to the official accounts displayed on the website (CBE: 1000423589083 / Abel Merga Gonder, Telebirr: 0953886865 / Abel Merga Gonder)
+      // Strict receiver account & holder validation
       const receiverValidation = validatePaymentReceiver(verification, bank);
       if (!receiverValidation.isValidReceiver) {
         return NextResponse.json(
@@ -146,12 +183,11 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // 🔒 2. STRICT AMOUNT VALIDATION: Payment MUST be confirmed for 200, 600, or 1000 Birr
+      // Strict amount validation (must be confirmed by Verify.ET as 200, 600, or 1000 Birr)
       const paidAmount = verification.amount ?? smsAmount;
       const amountValidation = validateSubscriptionAmount(paidAmount, initialAmount);
 
-      // Check 2a: Does it match a valid plan amount tier (200, 600, or 1000 Birr)?
-      if (!amountValidation.isValidTier) {
+      if (!amountValidation.isValidTier || !amountValidation.isCovered) {
         return NextResponse.json(
           {
             success: false,
@@ -166,29 +202,57 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Check 2b: Does it cover the chosen plan amount?
-      if (!amountValidation.isCovered) {
-        return NextResponse.json(
-          {
-            success: false,
-            verified: false,
-            status: 'failed',
-            error: amountValidation.errorAm || amountValidation.error,
-            requestId: verification.requestId,
-            paidAmount,
-            expectedAmount: initialAmount,
-          },
-          { status: 422 }
-        );
-      }
-
-      // Match final plan name and amount based on verified payment
       const finalAmount = amountValidation.matchedAmount;
       const finalPlanName = amountValidation.matchedPlanNameAm;
 
-      // ✅ AUTOMATIC APPROVAL: Payment verified by Ethiopian bank network for exact valid amount!
-      if (existingRegistration?.id) {
-        await updateRegistrationPlan(existingRegistration.id, finalPlanName, finalAmount, cleanPhone);
+      if (existingRegistration?.id && confirmPlanChange) {
+        const planRes = await updateRegistrationPlan(existingRegistration.id, finalPlanName, finalAmount, cleanPhone);
+        const statusRes = await updateRegistrationStatus(existingRegistration.id, 'approved', cleanPhone);
+        if (!planRes.success || !statusRes.success) {
+          return NextResponse.json(
+            {
+              success: false,
+              verified: false,
+              status: 'failed',
+              error: planRes.error || statusRes.error || 'Failed to update existing registration in Supabase.',
+            },
+            { status: 503 }
+          );
+        }
+
+        const updatedRecord = {
+          ...existingRegistration,
+          plan_name: finalPlanName,
+          amount: finalAmount,
+          status: 'approved' as const,
+          transaction_id: verification.transactionNumber || reference,
+          bank: verification.bank || (bank !== 'auto' ? bank : detectedBank || 'cbe'),
+          verification_method: 'verify_et' as const,
+          verified_at: nowIso,
+          reviewed_at: nowIso,
+        };
+
+        return NextResponse.json(
+          {
+            success: true,
+            verified: true,
+            status: 'approved',
+            message: `ክፍያዎ በ Verify.ET ተረጋግጧል (${finalAmount} ብር)! እቅድዎ ወዲያውኑ ተቀይሯል`,
+            registration: updatedRecord,
+            savedToSupabase: true,
+            verificationDetails: {
+              bank: verification.bank || detectedBank,
+              amount: finalAmount,
+              senderName: verification.senderName,
+              receiverName: verification.receiverName,
+              timestamp: verification.timestamp,
+              transactionNumber: verification.transactionNumber || reference,
+              receiptNumber: verification.receiptNumber,
+              confirmedBefore: verification.confirmedBefore,
+            },
+          },
+          { status: 200 }
+        );
       }
 
       const { record, savedToSupabase, error: dbError } = await saveRegistrationToSupabase({
@@ -205,6 +269,19 @@ export async function POST(req: NextRequest) {
         verify_request_id: verification.requestId,
       });
 
+      if (!savedToSupabase || !record) {
+        return NextResponse.json(
+          {
+            success: false,
+            verified: true,
+            status: 'failed',
+            savedToSupabase: false,
+            error: dbError || 'Payment was verified, but saving to Supabase failed. Please try again.',
+          },
+          { status: 503 }
+        );
+      }
+
       return NextResponse.json(
         {
           success: true,
@@ -212,7 +289,7 @@ export async function POST(req: NextRequest) {
           status: 'approved',
           message: `ክፍያዎ በ Verify.ET ተረጋግጧል (${finalAmount} ብር)! የአገልግሎት ምዝገባዎ ወዲያውኑ ገቢር ሆኗል`,
           registration: record,
-          savedToSupabase,
+          savedToSupabase: true,
           verificationDetails: {
             bank: verification.bank || detectedBank,
             amount: finalAmount,
@@ -223,15 +300,14 @@ export async function POST(req: NextRequest) {
             receiptNumber: verification.receiptNumber,
             confirmedBefore: verification.confirmedBefore,
           },
-          dbError: dbError || null,
         },
         { status: 200 }
       );
     }
 
+    // 7. Queued by Verify.ET bank workers — save pending to Supabase
     if (verification.processingStatus === 'queued' || verification.status === 'pending') {
-      // ⏳ QUEUED: Request received by bank workers, queued for completion
-      const { record } = await saveRegistrationToSupabase({
+      const { record, savedToSupabase, error: dbError } = await saveRegistrationToSupabase({
         name: rawName,
         phone_number: cleanPhone,
         payment_image_url: screenshotUrl,
@@ -244,6 +320,18 @@ export async function POST(req: NextRequest) {
         verify_request_id: verification.requestId,
       });
 
+      if (!savedToSupabase || !record) {
+        return NextResponse.json(
+          {
+            success: false,
+            verified: false,
+            status: 'failed',
+            error: dbError || 'Could not save pending verification to Supabase.',
+          },
+          { status: 503 }
+        );
+      }
+
       return NextResponse.json(
         {
           success: true,
@@ -253,103 +341,88 @@ export async function POST(req: NextRequest) {
           requestId: verification.requestId,
           message: 'የክፍያ ማረጋገጫ በባንክ በማረጋገጥ ላይ ነው። እባክዎ ጥቂት ሰከንዶች ይጠብቁ...',
           registration: record,
+          savedToSupabase: true,
         },
         { status: 202 }
       );
     }
 
-    // 🛡️ INTELLIGENT FALLBACK FOR ETHIOPIAN BANKING:
-    // If Verify.et couldn't confirm immediately (e.g. CBE /v2- receipt gateway changes, network timeout, or downtime),
-    // check if the provided SMS authentically verifies transfer to Nazazi's official accounts.
-    const isSmsVerified =
-      parsedInput.isSms &&
-      parsedInput.isOfficialReceiverMatched &&
-      Boolean(smsAmount && [200, 600, 1000].includes(Math.round(smsAmount))) &&
-      Boolean(reference && reference.length >= 8);
+    // 8. Surface Verify.ET configuration/auth errors directly
+    if (verification.configError) {
+      return NextResponse.json(
+        {
+          success: false,
+          verified: false,
+          status: 'failed',
+          error: verification.errorMessage || 'Verify.ET API key configuration error.',
+          requestId: verification.requestId,
+        },
+        { status: 502 }
+      );
+    }
 
-    if (isSmsVerified && smsAmount) {
-      const amountValidation = validateSubscriptionAmount(smsAmount, initialAmount);
-      if (amountValidation.isValidTier && amountValidation.isCovered) {
-        const finalAmount = amountValidation.matchedAmount;
-        const finalPlanName = amountValidation.matchedPlanNameAm;
+    // 9. Explicit not_found or invalid transaction — NEVER silently accept as pending!
+    if (verification.status === 'not_found') {
+      return NextResponse.json(
+        {
+          success: false,
+          verified: false,
+          status: 'not_found',
+          error:
+            verification.errorMessage ||
+            'የተጠቀሰው የክፍያ መረጃ በባንክ አልተገኘም። እባክዎ የትራንዛክሽን ቁጥር ወይም የደረሰኝ ሊንክ በትክክል ያረጋግጡ።',
+          requestId: verification.requestId,
+        },
+        { status: 404 }
+      );
+    }
 
-        if (existingRegistration?.id) {
-          await updateRegistrationPlan(existingRegistration.id, finalPlanName, finalAmount, cleanPhone);
-        }
+    // 10. Transient bank/Verify.ET outage (timeout / 5xx) — save pending so payment isn't lost
+    if (verification.transientError) {
+      const { record, savedToSupabase } = await saveRegistrationToSupabase({
+        name: rawName,
+        phone_number: cleanPhone,
+        payment_image_url: screenshotUrl,
+        plan_name: initialPlanName,
+        amount: isNaN(initialAmount) ? 200 : initialAmount,
+        status: 'pending',
+        transaction_id: reference,
+        bank: verification.bank || (bank !== 'auto' ? bank : detectedBank || 'cbe'),
+        verification_method: 'manual',
+        verify_request_id: verification.requestId,
+      });
 
-        const { record, savedToSupabase, error: dbError } = await saveRegistrationToSupabase({
-          name: rawName,
-          phone_number: cleanPhone,
-          payment_image_url: screenshotUrl,
-          plan_name: finalPlanName,
-          amount: finalAmount,
-          status: 'approved',
-          transaction_id: reference,
-          bank: bank !== 'auto' ? bank : detectedBank || 'cbe',
-          verification_method: 'sms_verified',
-          verified_at: nowIso,
-          verify_request_id: verification.requestId,
-        });
-
+      if (savedToSupabase && record) {
         return NextResponse.json(
           {
             success: true,
-            verified: true,
-            status: 'approved',
-            message: `ክፍያዎ በባንክ SMS ማረጋገጫ ተረጋግጧል (${finalAmount} ብር)! የአገልግሎት ምዝገባዎ ወዲያውኑ ገቢር ሆኗል`,
+            verified: false,
+            status: 'pending',
+            queued: true,
+            requestId: verification.requestId,
+            verificationError: verification.errorMessage,
+            message:
+              'የባንክ ማረጋገጫ ኔትወርክ ለጊዜው ስላልመለሰ የክፍያ መረጃዎ በመጠባበቅ (Pending) ተመዝግቧል።',
             registration: record,
-            savedToSupabase,
-            verificationDetails: {
-              bank: bank !== 'auto' ? bank : detectedBank,
-              amount: finalAmount,
-              senderName: parsedInput.extractedSenderName || rawName,
-              receiverName:
-                parsedInput.extractedReceiverName ||
-                (detectedBank === 'cbe' ? OFFICIAL_NAZAZI_ACCOUNTS.cbe.holder : OFFICIAL_NAZAZI_ACCOUNTS.telebirr.holder),
-              timestamp: nowIso,
-              transactionNumber: reference,
-              verificationMethod: 'sms_verified',
-            },
-            dbError: dbError || null,
+            savedToSupabase: true,
           },
-          { status: 200 }
+          { status: 202 }
         );
       }
     }
 
-    // 🔒 SAFEGUARD: NEVER drop or discard a customer's payment submission!
-    // Save to Supabase with 'pending' status so the customer is registered safely
-    // and admins can review and approve it without losing the transaction.
-    const fallbackAmount = smsAmount && [200, 600, 1000].includes(Math.round(smsAmount))
-      ? Math.round(smsAmount)
-      : isNaN(initialAmount) ? 200 : initialAmount;
-
-    const { record: pendingRecord, savedToSupabase: savedPending } = await saveRegistrationToSupabase({
-      name: rawName,
-      phone_number: cleanPhone,
-      payment_image_url: screenshotUrl,
-      plan_name: initialPlanName,
-      amount: fallbackAmount,
-      status: 'pending',
-      transaction_id: reference,
-      bank: verification.bank || (bank !== 'auto' ? bank : detectedBank || 'cbe'),
-      verification_method: 'manual',
-      verify_request_id: verification.requestId,
-    });
-
+    // 11. Any other rejection from Verify.ET (e.g. 400 invalid reference format)
     return NextResponse.json(
       {
-        success: true,
+        success: false,
         verified: false,
-        status: 'pending',
-        queued: true,
+        status: 'failed',
+        error:
+          verification.errorMessage ||
+          'የክፍያ ማረጋገጫ አልተሳካም። እባክዎ የትራንዛክሽን ቁጥርዎን በትክክል ያረጋግጡ።',
         requestId: verification.requestId,
-        message:
-          'የክፍያ መረጃዎ በተሳካ ሁኔታ ተመዝግቧል። የባንኩ ኔትወርክ በሂደት ላይ ስለሆነ ምዝገባዎ በቅርቡ ይፀድቃል።',
-        registration: pendingRecord,
-        savedToSupabase: savedPending,
       },
-      { status: 202 }
+      { status: 422 }
     );
   } catch (error: unknown) {
     console.error('Verify payment error:', error);
