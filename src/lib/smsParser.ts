@@ -116,7 +116,7 @@ export function validateSubscriptionAmount(
 export const OFFICIAL_NAZAZI_ACCOUNTS = {
   cbe: {
     bank: 'cbe',
-    accountNumber: '1000423589083',
+    accountNumber: '1000428935083',
     holder: 'Abel Merga Gonder',
   },
   telebirr: {
@@ -176,8 +176,8 @@ export function isMatchingTelebirrAccount(account?: string): boolean {
 
 /**
  * Checks if an account number (masked or unmasked) matches the official CBE account:
- * - 1000423589083 / 423589083
- * - Masked formats: 1**9083, 1000**9083, 1000****89083, 10004****9083, 1000******9083, 1000XXXX89083, etc.
+ * - 1000428935083 / 428935083
+ * - Masked formats: 1**5083, 1000**5083, 1000****35083, 10004****5083, 1000******5083, 1000XXXX35083, etc.
  */
 export function isMatchingCbeAccount(account?: string): boolean {
   if (!account) return false;
@@ -188,9 +188,9 @@ export function isMatchingCbeAccount(account?: string): boolean {
   const digitsOnly = str.replace(/[^0-9]/g, '');
   if (!isMasked) {
     if (
-      digitsOnly === '1000423589083' ||
-      digitsOnly.endsWith('1000423589083') ||
-      (digitsOnly.length < 13 && digitsOnly.endsWith('423589083'))
+      digitsOnly === '1000428935083' ||
+      digitsOnly.endsWith('1000428935083') ||
+      (digitsOnly.length < 13 && digitsOnly.endsWith('428935083'))
     ) {
       return true;
     }
@@ -199,9 +199,9 @@ export function isMatchingCbeAccount(account?: string): boolean {
       return false;
     }
   } else if (
-    digitsOnly === '1000423589083' ||
-    digitsOnly.endsWith('1000423589083') ||
-    digitsOnly.endsWith('423589083')
+    digitsOnly === '1000428935083' ||
+    digitsOnly.endsWith('1000428935083') ||
+    digitsOnly.endsWith('428935083')
   ) {
     return true;
   }
@@ -209,11 +209,11 @@ export function isMatchingCbeAccount(account?: string): boolean {
   // 2. Masked CBE account matching
   const lower = str.toLowerCase();
   const endsWithCbeSuffix =
-    lower.endsWith('89083') ||
-    lower.endsWith('9083') ||
-    lower.endsWith('589083') ||
-    lower.endsWith('3589083') ||
-    lower.endsWith('23589083');
+    lower.endsWith('35083') ||
+    lower.endsWith('5083') ||
+    lower.endsWith('935083') ||
+    lower.endsWith('8935083') ||
+    lower.endsWith('28935083');
 
   const startsWithCbe =
     lower.startsWith('1000') ||
@@ -229,7 +229,7 @@ export function isMatchingCbeAccount(account?: string): boolean {
     return true;
   }
 
-  if (isMasked && /^1[0-9*xX\-._]*(?:89083|9083)$/.test(str)) {
+  if (isMasked && /^1[0-9*xX\-._]*(?:35083|5083)$/.test(str)) {
     return true;
   }
 
@@ -265,10 +265,10 @@ export interface ReceiverValidationResult {
 
 /**
  * Validates that the transaction was made to the official accounts displayed on the website:
- * - CBE: 1000423589083 (Account Holder: Abel Merga Gonder)
+ * - CBE: 1000428935083 (Account Holder: Abel Merga Gonder)
  * - Telebirr: 0953886865 (Account Holder: Abel Merga Gonder)
  * 
- * Supports both full and masked numbers (e.g. 2519****6865 or 1000****89083) returned by banks.
+ * Supports both full and masked numbers (e.g. 2519****6865 or 1000****35083) returned by banks.
  */
 export function validatePaymentReceiver(
   verification: {
@@ -299,8 +299,8 @@ export function validatePaymentReceiver(
       // It is confirmed to belong to a third party account
       return {
         isValidReceiver: false,
-        error: `Payment was credited to account ${receiverAcc}, which does not match the official accounts (CBE 1000423589083 / Telebirr 0953886865).`,
-        errorAm: `ክፍያው የተፈጸመው ወደ ${receiverAcc} ሲሆን ይህ በድረ-ገጹ ላይ ከተጠቀሰው የንግድ ባንክ (1000423589083) ወይም ቴሌብር (0953886865) ጋር አይዛመድም።`,
+        error: `Payment was credited to account ${receiverAcc}, which does not match the official accounts (CBE 1000428935083 / Telebirr 0953886865).`,
+        errorAm: `ክፍያው የተፈጸመው ወደ ${receiverAcc} ሲሆን ይህ በድረ-ገጹ ላይ ከተጠቀሰው የንግድ ባንክ (1000428935083) ወይም ቴሌብር (0953886865) ጋር አይዛመድም።`,
       };
     }
   }
@@ -311,9 +311,9 @@ export function validatePaymentReceiver(
     return {
       isValidReceiver: false,
       error:
-        'Payment was not made to the official accounts. Payments must strictly be sent to CBE: 1000423589083 (Abel Merga Gonder) or Telebirr: 0953886865 (Abel Merga Gonder).',
+        'Payment was not made to the official accounts. Payments must strictly be sent to CBE: 1000428935083 (Abel Merga Gonder) or Telebirr: 0953886865 (Abel Merga Gonder).',
       errorAm:
-        'ክፍያው የተፈጸመው በድረ-ገጹ ላይ ወደተጠቀሰው አካውንት አይደለም። እባክዎ ወደ ንግድ ባንክ (1000423589083 - Abel Merga Gonder) ወይም ቴሌብር (0953886865 - Abel Merga Gonder) የተከፈለበትን ትክክለኛ ደረሰኝ ያስገቡ።',
+        'ክፍያው የተፈጸመው በድረ-ገጹ ላይ ወደተጠቀሰው አካውንት አይደለም። እባክዎ ወደ ንግድ ባንክ (1000428935083 - Abel Merga Gonder) ወይም ቴሌብር (0953886865 - Abel Merga Gonder) የተከፈለበትን ትክክለኛ ደረሰኝ ያስገቡ።',
     };
   }
 
@@ -334,7 +334,7 @@ export function validatePaymentReceiver(
       return {
         isValidReceiver: false,
         error: `Payment was credited to "${verification.receiverName}". Payments must strictly be sent to the official accounts (CBE / Telebirr: Abel Merga Gonder).`,
-        errorAm: `ክፍያው የተፈጸመው ለ "${verification.receiverName}" ነው። ክፍያው በድረ-ገጹ ላይ ወደተጠቀሰው አካውንት (ንግድ ባንክ፡ 1000423589083 ወይም ቴሌብር፡ 0953886865 - Abel Merga Gonder) መፈጸም አለበት።`,
+        errorAm: `ክፍያው የተፈጸመው ለ "${verification.receiverName}" ነው። ክፍያው በድረ-ገጹ ላይ ወደተጠቀሰው አካውንት (ንግድ ባንክ፡ 1000428935083 ወይም ቴሌብር፡ 0953886865 - Abel Merga Gonder) መፈጸም አለበት።`,
       };
     }
   }
@@ -439,10 +439,10 @@ export function parseEthiopianPaymentSms(raw: string): ParsedPaymentInput {
     lowerText.includes('cbe.com.et') ||
     lowerText.includes('commercial bank') ||
     original.includes('ንግድ ባንክ') ||
-    original.includes('1000423589083') ||
-    original.includes('1**9083') ||
-    original.includes('1000****89083') ||
-    original.includes('1000****9083')
+    original.includes('1000428935083') ||
+    original.includes('1**5083') ||
+    original.includes('1000****35083') ||
+    original.includes('1000****5083')
   ) {
     detectedBank = 'cbe';
   } else if (
@@ -476,7 +476,7 @@ export function parseEthiopianPaymentSms(raw: string): ParsedPaymentInput {
       }
     }
 
-    // B. Receiver Account & Name from CBE: e.g. "to account 1**9083 (Abel Merga Gonder)"
+    // B. Receiver Account & Name from CBE: e.g. "to account 1**5083 (Abel Merga Gonder)"
     const cbeReceiverMatch = original.match(/(?:to account|ወደ አካውንት|ወደ ሂሳብ ቁጥር)\s*([0-9*xX\-]{6,20})(?:\s*\(([^)]+)\))?/i);
     if (cbeReceiverMatch) {
       if (cbeReceiverMatch[1]) extractedReceiverAccount = cbeReceiverMatch[1].trim();
